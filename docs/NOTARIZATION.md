@@ -3,8 +3,8 @@
 How to turn the zip that GitHub builds into one that macOS opens without "Open Anyway": sign it with a Developer ID
 certificate, let Apple notarise it, staple the ticket, publish it.
 
-State on 20 December 2026: step 2 was tried on the published zip of 1.45.0, all but the attestation check, which could not
-reach Sigstore from that Mac. Sending Intermezzo to Apple, the steps after it and the features listed under [Check the app](#5-check-the-app) were not tried yet.
+State on 20 December 2026: every step up to the draft release was done with 1.45.2. Apple accepted it, and `spctl` reports
+`Notarized Developer ID` for the app from the final zip. The features listed under [Check the app](#5-check-the-app) were not tried yet.
 
 ## Facts about this app
 
