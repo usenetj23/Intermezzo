@@ -5,6 +5,11 @@ app/dist/
 __pycache__/
 *.xcuserstate
 
+# Local state of tools
+.graymatter/
+.omc/
+.claude/
+
 # Screen recordings are uploaded to GitHub and linked from the README, not committed
 docs/screenshots/*.mov
 docs/screenshots/*.mp4
