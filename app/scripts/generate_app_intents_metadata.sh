@@ -29,8 +29,8 @@ BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
 TARGET="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$PLIST")"
 ARCH="$(uname -m)"
 
-# The constant values of this module only (not IntermezzoKit's).
-find "$SCRATCH" -name '*.swiftconstvalues' -path "*${MODULE}*" 2>/dev/null | sort > "$WORK/constvalues.txt"
+# The constant values of this module only (not IntermezzoKit's). Xcode 27 writes them to Intermezzo-p.build.
+find "$SCRATCH" -name '*.swiftconstvalues' \( -path "*${MODULE}*" -o -path "*/Intermezzo-p.build/*" \) 2>/dev/null | sort > "$WORK/constvalues.txt"
 find "$ROOT/Sources/$MODULE" -name '*.swift' | sort > "$WORK/sources.txt"
 echo "app intents: $(wc -l < "$WORK/constvalues.txt" | tr -d ' ') const-value files, $(wc -l < "$WORK/sources.txt" | tr -d ' ') sources"
 if [[ ! -s "$WORK/constvalues.txt" ]]; then
