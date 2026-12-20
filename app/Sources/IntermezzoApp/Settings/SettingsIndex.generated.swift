@@ -362,6 +362,7 @@ extension SettingsSearch {
         .init(.ai, "Przerwij", anchor: "ai-przerwij", expert: true),
         .init(.ai, "Lokalny serwer (LM Studio, Ollama i podobne) lub dowolna usługa zgodna z API OpenAI. Klucz jest przechowywany w Pęku kluczy. Zwykły adres http:// jest dozwolony tylko dla serwera w tej sieci.", anchor: "ai-lokalny-serwer-lm-studio-ollama-i-po", expert: true),
         .init(.ai, "Dostępne modele", anchor: "ai-dostepne-modele", expert: true),
+        .init(.about, "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.", anchor: "about-intermezzo-jest-darmowe-i-takie-zost"),
         .init(.about, "Otwórz logi…", anchor: "about-otworz-logi"),
         .init(.about, "Ustawienia systemowe…", anchor: "about-ustawienia-systemowe"),
         .init(.about, "Sprawdzaj raz na dobę, czy jest nowa wersja", anchor: "about-sprawdzaj-raz-na-dobe-czy-jest-nowa"),

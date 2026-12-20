@@ -757,6 +757,12 @@ STRINGS = {
         "Without a locked screen: counts as away from %lld min",
     "Timer zatrzymuje się po bezczynności, a ten czas wraca do timera po Twoim powrocie. Brak ruchu przy odblokowanym ekranie może być czytaniem, więc jako przerwę zalicza się go dopiero po tylu minutach albo od razu, gdy ekran zostanie zablokowany, uśpiony lub włączy się wygaszacz.":
         "The timer stops after the idle time and that time is given back when you return. No input with an unlocked screen may be reading, so it counts as a break only after this many minutes, or at once when the screen is locked, asleep or on the screen saver.",
+    "Wsparcie":
+        "Support",
+    "Postaw kawę…":
+        "Buy me a coffee…",
+    "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.":
+        "Intermezzo is free and stays free. No feature depends on a donation.",
     "Aktualizacje":
         "Updates",
     "Sprawdzaj raz na dobę, czy jest nowa wersja":

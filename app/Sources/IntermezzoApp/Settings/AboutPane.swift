@@ -9,6 +9,8 @@ import IOKit.hidsystem
 import IntermezzoKit
 
 struct AboutPane: View {
+    private static let donationPage = URL(string: "https://github.com/sponsors/usenetj23")!
+
     @State private var copied = false
     @ObservedObject private var updates = UpdateChecker.shared
     @AppStorage(UpdateKeys.enabled) private var checkUpdates = false
@@ -28,6 +30,18 @@ struct AboutPane: View {
                 .padding(.horizontal, 40)
                 .font(.callout)
             Divider().frame(width: 260).padding(.top, 12)
+            Text("Wsparcie").font(.headline)
+            Button {
+                NSWorkspace.shared.open(Self.donationPage)
+            } label: {
+                Label("Postaw kawę…", systemImage: "heart")
+            }
+            .controlSize(.small)
+            Text("Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.")
+                .settingsNote().settingsAnchor("about-intermezzo-jest-darmowe-i-takie-zost")
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+            Divider().frame(width: 260).padding(.top, 8)
             Text("Diagnostyka").font(.headline)
             HStack(spacing: 10) {
                 Button("Otwórz logi…") {

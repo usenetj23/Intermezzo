@@ -22,6 +22,6 @@ Intermezzo runs locally, has no server and no account. Areas where a problem wou
 - AppleScript rule scripts and the gallery scripts, which run on your Mac;
 - the optional AI features: how the API key is stored (macOS Keychain), what is sent to the chosen server, and how answers of a model are handled (they must never be run or applied without the user's approval);
 - the sync folder files and the diagnostic log;
-- the release build and its provenance attestation.
+- the release build, its signature and its notarisation.
 
-The app is not notarised and is signed ad hoc, which the README explains. That is a known, documented trade-off, not a vulnerability by itself.
+Releases since 1.45.2 are signed with a Developer ID and notarised by Apple. Older ones are signed ad hoc, and so are local builds. That is documented, not a vulnerability by itself.

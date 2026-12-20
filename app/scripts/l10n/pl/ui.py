@@ -761,6 +761,12 @@ STRINGS = {
         "Bez blokady ekranu: zalicz jako nieobecność od %lld min",
     "Timer zatrzymuje się po bezczynności, a ten czas wraca do timera po Twoim powrocie. Brak ruchu przy odblokowanym ekranie może być czytaniem, więc jako przerwę zalicza się go dopiero po tylu minutach albo od razu, gdy ekran zostanie zablokowany, uśpiony lub włączy się wygaszacz.":
         "Timer zatrzymuje się po bezczynności, a ten czas wraca do timera po Twoim powrocie. Brak ruchu przy odblokowanym ekranie może być czytaniem, więc jako przerwę zalicza się go dopiero po tylu minutach albo od razu, gdy ekran zostanie zablokowany, uśpiony lub włączy się wygaszacz.",
+    "Wsparcie":
+        "Wsparcie",
+    "Postaw kawę…":
+        "Postaw kawę…",
+    "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.":
+        "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.",
     "Aktualizacje":
         "Aktualizacje",
     "Sprawdzaj raz na dobę, czy jest nowa wersja":

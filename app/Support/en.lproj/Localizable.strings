@@ -459,6 +459,7 @@
 "Intermezzo" = "Intermezzo";
 "Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo." = "Intermezzo %@ is waiting on the releases page. Nothing is downloaded or installed by itself.";
 "Intermezzo Intelligence" = "Intermezzo Intelligence";
+"Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty." = "Intermezzo is free and stays free. No feature depends on a donation.";
 "Intermezzo jeszcze się nie uruchomiło" = "Intermezzo has not started yet";
 "Intermezzo nic nie wysyła: zero analityki, zero powiadomień od wydawcy, zero kontaktów z siecią. Cała diagnostyka zostaje na tym Macu." = "Intermezzo collects no analytics and no personal data. Its only network request is an anonymous weather lookup, if you turn it on; sync writes only to the folder you choose. All diagnostics stay on this Mac.";
 "Intermezzo przypomina Ci o przerwach, ale nie walczy z Tobą.\n\n• Mikropauzy co kilkanaście minut — oczy, kark, nadgarstki.\n• Długie przerwy co 45 minut — wstań, przejdź się, napij wody.\n• Reguły — pauza nie wyskoczy w środku spotkania, prezentacji czy filmu.\n• Skróty i adresy intermezzo:// — steruj pauzami z dowolnej aplikacji i automatyzacji.\n\nNajważniejsza zasada: pauza ma być odpoczynkiem od EKRANU, nie zmianą ekranu." = "Intermezzo reminds you to take breaks, but it doesn't fight you.\n\n• Micro breaks every dozen or so minutes — eyes, neck, wrists.\n• Long breaks every 45 minutes — stand up, walk around, drink some water.\n• Rules — a break won't pop up in the middle of a meeting, presentation or film.\n• Shortcuts and intermezzo:// links — control breaks from any app or automation.\n\nThe golden rule: a break should be a rest from the SCREEN, not a change of screen.";
@@ -875,6 +876,7 @@
 "Porady i artykuły wyświetlane w przerwach" = "Tips and articles shown during breaks";
 "Pory roku" = "Seasons";
 "Posiłek lub dłuższa przerwa" = "Meal or longer break";
+"Postaw kawę…" = "Buy me a coffee…";
 "Postpone next break" = "Postpone next break";
 "Potrzyj dłonie, zamknij oczy i przyłóż je delikatnie do powiek na 30 sekund. Ciemność + ciepło = reset wzroku." = "Rub your palms together, close your eyes and rest them gently on your eyelids for 30 seconds. Darkness + warmth = a reset for your vision.";
 "Powiadomienia" = "Notifications";
@@ -1411,6 +1413,7 @@
 "Wpisz szerokość i długość oddzielone przecinkiem, np. 52.4, 22" = "Enter the latitude and longitude separated by a comma, e.g. 52.4, 22";
 "Wschód %@, zachód %@ (czas Maca)." = "Sunrise %@, sunset %@ (the Mac’s time).";
 "Wschód słońca" = "Sunrise";
+"Wsparcie" = "Support";
 "Wspięcia na palce" = "Calf raises";
 "Wspólny motyw dla panelu paska menu, powiadomień, pastylki i tego okna." = "One theme for the menu-bar panel, notifications, the pill and this window.";
 "Współrzędne" = "Coordinates";

@@ -459,6 +459,7 @@
 "Intermezzo" = "Intermezzo";
 "Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo." = "Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo.";
 "Intermezzo Intelligence" = "Intermezzo Intelligence";
+"Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty." = "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.";
 "Intermezzo jeszcze się nie uruchomiło" = "Intermezzo jeszcze się nie uruchomiło";
 "Intermezzo nic nie wysyła: zero analityki, zero powiadomień od wydawcy, zero kontaktów z siecią. Cała diagnostyka zostaje na tym Macu." = "Intermezzo nie zbiera analityki ani danych osobowych. Jedyne zapytanie sieciowe to anonimowe sprawdzenie pogody, jeśli je włączysz; synchronizacja zapisuje dane tylko w wybranym przez Ciebie folderze. Cała diagnostyka zostaje na tym Macu.";
 "Intermezzo przypomina Ci o przerwach, ale nie walczy z Tobą.\n\n• Mikropauzy co kilkanaście minut — oczy, kark, nadgarstki.\n• Długie przerwy co 45 minut — wstań, przejdź się, napij wody.\n• Reguły — pauza nie wyskoczy w środku spotkania, prezentacji czy filmu.\n• Skróty i adresy intermezzo:// — steruj pauzami z dowolnej aplikacji i automatyzacji.\n\nNajważniejsza zasada: pauza ma być odpoczynkiem od EKRANU, nie zmianą ekranu." = "Intermezzo przypomina Ci o przerwach, ale nie walczy z Tobą.\n\n• Mikroprzerwy co kilkanaście minut — oczy, kark, nadgarstki.\n• Długie przerwy co 45 minut — wstań, przejdź się, napij wody.\n• Reguły — przerwa nie wyskoczy w środku spotkania, prezentacji czy filmu.\n• Skróty i adresy intermezzo:// — steruj przerwami z dowolnej aplikacji i automatyzacji.\n\nNajważniejsza zasada: przerwa ma być odpoczynkiem od EKRANU, nie zmianą ekranu.";
@@ -875,6 +876,7 @@
 "Porady i artykuły wyświetlane w przerwach" = "Porady i artykuły wyświetlane w przerwach";
 "Pory roku" = "Pory roku";
 "Posiłek lub dłuższa przerwa" = "Posiłek lub dłuższa przerwa";
+"Postaw kawę…" = "Postaw kawę…";
 "Postpone next break" = "Odrocz następną przerwę";
 "Potrzyj dłonie, zamknij oczy i przyłóż je delikatnie do powiek na 30 sekund. Ciemność + ciepło = reset wzroku." = "Potrzyj dłonie, zamknij oczy i przyłóż je delikatnie do powiek na 30 sekund. Ciemność + ciepło = reset wzroku.";
 "Powiadomienia" = "Powiadomienia";
@@ -1411,6 +1413,7 @@
 "Wpisz szerokość i długość oddzielone przecinkiem, np. 52.4, 22" = "Wpisz szerokość i długość oddzielone przecinkiem, np. 52.4, 22";
 "Wschód %@, zachód %@ (czas Maca)." = "Wschód %@, zachód %@ (czas Maca).";
 "Wschód słońca" = "Wschód słońca";
+"Wsparcie" = "Wsparcie";
 "Wspięcia na palce" = "Wspięcia na palce";
 "Wspólny motyw dla panelu paska menu, powiadomień, pastylki i tego okna." = "Wspólny motyw dla panelu paska menu, powiadomień, pastylki i tego okna.";
 "Współrzędne" = "Współrzędne";
