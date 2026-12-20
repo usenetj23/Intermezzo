@@ -23,7 +23,7 @@
 
 For macOS 14 or later on Apple Silicon, in **English** and **Polish**.
 
-- **Free, every feature.** Donationware and open source (MIT): no account, no telemetry, nothing held back. Donations are welcome.
+- **Free, every feature.** Donationware and open source (GPL-3.0): no account, no telemetry, nothing held back. Donations are welcome.
 - **Knows when not to interrupt**: meetings, videos, working hours, holidays and time away.
 - **More than a timer**: exercises, Pomodoro, statistics, evening light and keep awake.
 - **Stays on your Mac.** The few network features are optional. See the [privacy policy](PRIVACY.md).
@@ -229,7 +229,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT
 
 ## Licence
 
-[MIT](LICENSE). Bundled music and sounds have their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Copyright (C) 2026 usenetj23. The code is under the [GNU General Public License, version 3](LICENSE): you may use, change and share it, and a version you share must stay under the same licence, with its source. Versions up to and including 1.45.2 were released under the MIT licence and stay under it.
+
+The licence does not cover:
+
+- **The name Intermezzo and its icon.** Give a changed version its own name and icon.
+- **Bundled music and map data.** They have their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). As an additional permission under section 7 of the GPL, you may share Intermezzo together with these files.
 
 ---
 
