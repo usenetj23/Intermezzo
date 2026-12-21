@@ -29,15 +29,25 @@ final class HealthKitLogger {
             Trace.log("healthkit: no health data available")
             return
         }
+        // Every drink (tea, coffee, juice too) is fluid taken in: Health has one "Water" type for that.
         let type = HKQuantityType(.dietaryWater)
+        let drankAt = Date()
         if !requested {
             requested = true
+            // The answer comes later: the drink that asked is saved then, not dropped.
             store.requestAuthorization(toShare: [type], read: []) { success, error in
                 Task { @MainActor in
                     Trace.log("healthkit auth: success=\(success) err=\(error?.localizedDescription ?? "-")")
+                    HealthKitLogger.shared.save(kind: kind, ml: ml, at: drankAt)
                 }
             }
+            return
         }
+        save(kind: kind, ml: ml, at: drankAt)
+    }
+
+    private func save(kind: String, ml: Int, at date: Date) {
+        let type = HKQuantityType(.dietaryWater)
         guard store.authorizationStatus(for: type) == .sharingAuthorized else {
             Trace.log("healthkit: not authorized, kept local only")
             return
@@ -45,7 +55,7 @@ final class HealthKitLogger {
         let quantity = HKQuantity(unit: HKUnit.literUnit(with: .milli),
                                    doubleValue: Double(ml))
         let sample = HKQuantitySample(type: type, quantity: quantity,
-                                      start: Date(), end: Date())
+                                      start: date, end: date)
         store.save(sample) { success, error in
             Task { @MainActor in
                 Trace.log("healthkit save \(ml)ml \(kind): success=\(success) err=\(error?.localizedDescription ?? "-")")

@@ -1,5 +1,6 @@
 import Foundation
 import os
+import IntermezzoKit
 
 /// "Script Actions": run an AppleScript (or any executable
 /// script) when a break starts, and another when it ends for any reason.
@@ -30,15 +31,9 @@ final class ScriptActionController {
         }
 
         let p = Process()
-        let lower = path.lowercased()
-        if lower.hasSuffix(".scpt") || lower.hasSuffix(".applescript") {
-            p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            p.arguments = [path]
-        } else {
-            // Assume a POSIX shell script (or binary): execute it directly.
-            p.executableURL = URL(fileURLWithPath: "/bin/sh")
-            p.arguments = [path]
-        }
+        let launch = ScriptLaunch.command(for: path, isExecutable: FileManager.default.isExecutableFile(atPath: path))
+        p.executableURL = URL(fileURLWithPath: launch.executable)
+        p.arguments = launch.arguments
 
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice

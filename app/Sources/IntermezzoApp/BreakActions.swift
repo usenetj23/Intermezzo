@@ -419,15 +419,13 @@ final class BreakActionController {
         guard !expanded.isEmpty,
               FileManager.default.fileExists(atPath: expanded) else { return }
         let p = Process()
-        if expanded.lowercased().hasSuffix(".scpt") || expanded.lowercased().hasSuffix(".applescript") {
-            p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            p.arguments = [expanded]
-        } else {
-            p.executableURL = URL(fileURLWithPath: "/bin/sh")
-            p.arguments = [expanded]
-        }
+        let launch = ScriptLaunch.command(for: expanded, isExecutable: FileManager.default.isExecutableFile(atPath: expanded))
+        p.executableURL = URL(fileURLWithPath: launch.executable)
+        p.arguments = launch.arguments
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
-        try? p.run()
+        do { try p.run() } catch {
+            Trace.log("break action: script \((expanded as NSString).lastPathComponent) did not start: \(error.localizedDescription)")
+        }
     }
 }

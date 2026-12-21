@@ -40,7 +40,9 @@ enum SyncIdentity {
 
 /// Deleted work-log intervals, so a deletion travels to the other Macs instead of being re-added.
 enum SyncTombstones {
-    private static let keep: TimeInterval = 180 * 86400
+    /// Long: a Mac that was off sync for months would otherwise bring a deleted (billable) interval back once
+    /// its tombstone was gone. A deletion costs a few dozen bytes.
+    private static let keep: TimeInterval = 5 * 365 * 86400
 
     static func all() -> [String: Date] {
         let d = UserDefaults.standard.data(forKey: SyncKeys.tombstones)
@@ -374,7 +376,9 @@ final class SyncController: ObservableObject {
                 }
                 guard name.hasSuffix(".json"), name != "\(me).json",
                       let data = try? Data(contentsOf: dir.appendingPathComponent(name)),
-                      let snap = try? SyncSnapshot.decode(data), snap.schema <= SyncSnapshot.schema else { continue }
+                      let snap = try? SyncSnapshot.decode(data), snap.schema <= SyncSnapshot.schema,
+                      // A conflict copy of this Mac's own file ("<id> 2.json", "(conflicted copy)") is not a peer.
+                      snap.deviceID != me else { continue }
                 out.append(snap)
             }
             return .success(out)

@@ -51,7 +51,9 @@ struct WorkDayEditor: View {
                     .keyboardShortcut(.defaultAction)
                     // The interval being recorded right now cannot be edited and is never saved here;
                     // it starts and ends in the same minute, so it must not block the other rows.
-                    .disabled(rows.contains { !$0.deleted && !$0.isLive && $0.end <= $0.start })
+                    .disabled(rows.contains {
+                        !$0.deleted && !$0.isLive && !WorkDayTimes.isValid(start: $0.start, end: $0.end, calendar: .current)
+                    })
             }
         }
         .padding(20)
@@ -94,8 +96,10 @@ struct WorkDayEditor: View {
             if endLocked {
                 Text("Koniec zablokowany: odcinek łączy się z trwającym.").font(.caption2).foregroundStyle(.secondary)
             }
-            if !r.isLive, r.end <= r.start {
+            if !r.isLive, !WorkDayTimes.isValid(start: r.start, end: r.end, calendar: .current) {
                 Text("Koniec musi być po początku.").font(.caption).foregroundStyle(.red)
+            } else if !r.isLive, r.end < r.start {
+                Text("Koniec następnego dnia (zmiana przez północ).").font(.caption2).foregroundStyle(.secondary)
             } else if r.isCorrection || r.record == nil {
                 Text("korekta ręczna").font(.caption2).foregroundStyle(.orange)
             }
@@ -122,7 +126,8 @@ struct WorkDayEditor: View {
     /// (an interval that began the evening before stays there).
     private func save() {
         for row in rows where !row.isLive {
-            let (start, end) = (row.start, row.end)
+            // An end before the start is the next morning (a shift past midnight).
+            let (start, end) = (row.start, WorkDayTimes.end(start: row.start, end: row.end, calendar: .current))
             switch (row.record, row.deleted) {
             case (let record?, true): log.delete(record)
             case (let record?, false):

@@ -116,8 +116,11 @@ final class MediaPauser {
         pausedByUs = true
         pausedFamilies = Array(Set(others.compactMap { Self.family(of: $0.bundleID) }))
         // Some players ignore the Now Playing command: then the media key, once, while a media app still plays.
+        // Only the processes that played before: the break screen's own YouTube video (a WebKit helper of ours)
+        // starts meanwhile and must not trigger a play/pause key.
+        let before = Set(others.map(\.pid))
         schedule(after: 1.0) {
-            let still = Self.playingProcesses().filter { Self.family(of: $0.bundleID) != nil }
+            let still = Self.playingProcesses().filter { before.contains($0.pid) }
             guard !still.isEmpty else { return }
             Trace.log("media: still playing after pause, sending the media key")
             let musicRunning = Self.musicIsRunning

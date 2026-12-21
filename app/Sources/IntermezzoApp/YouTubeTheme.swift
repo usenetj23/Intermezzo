@@ -73,19 +73,19 @@ struct YouTubePlayView: NSViewRepresentable {
         if let url = URL(string: embedURL) {
             webView.load(URLRequest(url: url))
         }
-        return webView
-    }
-
-    func updateNSView(_ webView: WKWebView, context: Context) {
-        // Apply the configured volume once the player exists (retry a few times:
-        // the <video> element appears only after YouTube finishes bootstrapping).
+        // The configured volume, set once when the player starts (retried a few times: the <video> element
+        // appears only after YouTube finishes bootstrapping). Not on every update: the break screen redraws
+        // each second, which used to reset any volume the person chose with the player's own controls.
         let vol = Double(max(0, min(100, volumePercent))) / 100.0
         for delay in [1.0, 2.5, 5.0] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                webView.evaluateJavaScript(
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak webView] in
+                webView?.evaluateJavaScript(
                     "document.querySelectorAll('video').forEach(v => { v.muted = \(vol <= 0); v.volume = \(vol); });",
                     completionHandler: nil)
             }
         }
+        return webView
     }
+
+    func updateNSView(_ webView: WKWebView, context: Context) {}
 }

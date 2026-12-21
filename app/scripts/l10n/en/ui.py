@@ -272,6 +272,8 @@ STRINGS = {
     "Usuń odcinek": "Delete interval",
     "Notatka (np. awaria linii 3)": "Note (e.g. line 3 breakdown)",
     "Koniec musi być po początku.": "The end must come after the start.",
+    "Koniec następnego dnia (zmiana przez północ).":
+        "End on the next day (a shift past midnight).",
     "korekta ręczna": "manual correction",
     "Brak aktywnego połączenia przewodowego.": "No active wired connection.",
     "Stały adres bez DHCP: rozpoznanie tylko po routerze i masce, wiele sieci może wyglądać tak samo.":

@@ -217,8 +217,9 @@ final class WorkDetector: NSObject, ObservableObject, CLLocationManagerDelegate 
                 } else {
                     vMatch = names.contains { live in
                         self.vpnNames.contains { pat in
-                            !pat.isEmpty && (live.lowercased().contains(pat.lowercased())
-                                || pat.lowercased().contains(live.lowercased()))
+                            // One way only, as WorkZoneProbe: a tunnel called "Home" must not match "Homeoffice VPN",
+                            // and the route fallback's "?" placeholder matches nothing.
+                            VPNNameMatch.matches(live: live, pattern: pat)
                         }
                     }
                 }

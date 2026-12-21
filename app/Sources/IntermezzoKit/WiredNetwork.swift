@@ -163,3 +163,15 @@ public enum VPNList {
         return Array(Set(names)).sorted()
     }
 }
+
+/// A VPN in the work-zone list matches a connected one when the connected name contains the typed text. Only that
+/// way round: a tunnel named "Home" must not match "Homeoffice VPN". The "?" a route-only tunnel is listed under
+/// carries no name and matches nothing.
+public enum VPNNameMatch {
+    public static func matches(live: String, pattern: String) -> Bool {
+        let p = pattern.trimmingCharacters(in: .whitespaces).lowercased()
+        let l = live.lowercased()
+        guard !p.isEmpty, l != "?" else { return false }
+        return l.contains(p)
+    }
+}

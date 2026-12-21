@@ -1539,8 +1539,12 @@ final class BreakCoordinator: ObservableObject {
     private func startScheduled(_ scheduled: ScheduledBreak) {
         guard !isOnBreak else { return }
         if let minutes = scheduled.customMinutes {
+            // Counted as the timer path counts it: a meal as long as a long break resets the short/long cycle.
+            // The kind is read from the regular lengths, before the override.
+            let kind = currentConfig().kindForCustomLength(seconds: max(1, minutes) * 60)
             CustomBreak.active = (scheduled.label, max(1, minutes) * 60)
-            takeShortNow(source: "scheduled: \(scheduled.label)")
+            if kind == .long { takeLongNow(source: "scheduled: \(scheduled.label)") }
+            else { takeShortNow(source: "scheduled: \(scheduled.label)") }
         } else if scheduled.isLong {
             takeLongNow(source: "scheduled: \(scheduled.label)")
         } else {

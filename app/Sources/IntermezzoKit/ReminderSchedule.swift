@@ -96,20 +96,27 @@ public enum ReminderSchedule {
 
     /// A meal break (own length) owns the window `minuteOfDay ..< minuteOfDay + customMinutes`.
     /// It starts when the regular timer runs out inside that window; if none does, at the window's end.
-    static func window(of b: ScheduledBreak, startOfDay: Date) -> (start: Date, end: Date)? {
+    static func window(of b: ScheduledBreak, on day: Date, calendar: Calendar) -> (start: Date, end: Date)? {
         guard let minutes = b.customMinutes else { return nil }
-        let start = startOfDay.addingTimeInterval(TimeInterval(b.minuteOfDay * 60))
+        let start = clockTime(b.minuteOfDay, on: day, calendar: calendar)
         return (start, start.addingTimeInterval(TimeInterval(max(1, minutes) * 60)))
+    }
+
+    /// The wall-clock time `minuteOfDay` on `day`. Not start of day + minutes: on a day the clocks change that
+    /// would be an hour off (12:30 would fire at 13:30 in spring and 11:30 in autumn).
+    static func clockTime(_ minuteOfDay: Int, on day: Date, calendar: Calendar) -> Date {
+        let minute = min(max(minuteOfDay, 0), 24 * 60 - 1)
+        return calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day)
+            ?? calendar.startOfDay(for: day).addingTimeInterval(TimeInterval(minute * 60))
     }
 
     /// The meal break whose window contains `now` and has not started today yet.
     public static func mealInWindow(_ items: [ScheduledBreak], lastFired: [UUID: Date],
                                     now: Date, calendar: Calendar) -> ScheduledBreak? {
-        let startOfDay = calendar.startOfDay(for: now)
         let weekday = calendar.component(.weekday, from: now)
         return items.first { b in
             guard b.enabled, b.weekdays.contains(weekday),
-                  let w = window(of: b, startOfDay: startOfDay), now >= w.start, now < w.end else { return false }
+                  let w = window(of: b, on: now, calendar: calendar), now >= w.start, now < w.end else { return false }
             if let fired = lastFired[b.id], calendar.isDate(fired, inSameDayAs: now) { return false }
             return true
         }
@@ -117,13 +124,12 @@ public enum ReminderSchedule {
 
     public static func dueScheduled(_ items: [ScheduledBreak], lastFired: [UUID: Date],
                                     now: Date, calendar: Calendar) -> [ScheduledBreak] {
-        let startOfDay = calendar.startOfDay(for: now)
         let weekday = calendar.component(.weekday, from: now)
         return items.filter { b in
             guard b.enabled, b.weekdays.contains(weekday) else { return false }
             // Meal breaks wait for the regular timer; this is their fallback at the window's end.
-            let target = window(of: b, startOfDay: startOfDay)?.end
-                ?? startOfDay.addingTimeInterval(TimeInterval(b.minuteOfDay * 60))
+            let target = window(of: b, on: now, calendar: calendar)?.end
+                ?? clockTime(b.minuteOfDay, on: now, calendar: calendar)
             let late = now.timeIntervalSince(target)
             guard late >= 0, late < catchUpSeconds else { return false }
             if let fired = lastFired[b.id], calendar.isDate(fired, inSameDayAs: now) { return false }

@@ -74,7 +74,9 @@ final class BreakOverlayController {
     var messageHint: String?
     var onMessageOpen: () -> Void = {}
 
-    var isPresenting: Bool { !windows.isEmpty }
+    /// Set from show to dismiss. Not derived from the windows: a rebuild while no screen was usable (a monitor
+    /// unplugged, clamshell) leaves none, and the break must then get its windows back on the next tick.
+    private(set) var isPresenting = false
 
     init(onSkip: @escaping () -> Void, onExtend: @escaping (Int) -> Void = { _ in }) {
         self.onSkip = onSkip
@@ -92,8 +94,9 @@ final class BreakOverlayController {
                          object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.isPresenting else { return }
-                    self.teardownWindows()
-                    self.createWindows()
+                    // Rebuilt only when the screens really changed: hiding the Dock and menu bar fires this too,
+                    // and a needless rebuild reloads the video and drops the settle-then-fade.
+                    self.reanchorToScreens()
                     self.reapplyBlockingAndOrder()
                 }
             }
@@ -130,6 +133,7 @@ final class BreakOverlayController {
         self.endsAt = Date().addingTimeInterval(duration + Self.settleSeconds)
         showToken += 1
         let token = showToken
+        isPresenting = true
 
         // The rain scene refracts the REAL desktop: grab it before our windows cover it.
         if UserDefaults.standard.integer(forKey: GlassKeys.weatherFX) != 0,
@@ -171,7 +175,7 @@ final class BreakOverlayController {
                 self.updateLabels(secondsLeft: left)
                 // Re-assert blocking + window order every tick: survives Spaces
                 // switches, Dock re-shows and display reconfiguration.
-                if !self.windows.isEmpty {
+                if self.isPresenting {
                     self.reanchorToScreens()
                     self.reapplyBlockingAndOrder()
                 }
@@ -190,6 +194,7 @@ final class BreakOverlayController {
         }
         previousFrontApp = nil
         showToken += 1
+        isPresenting = false
         countdownTimer?.invalidate()
         countdownTimer = nil
         // The desktop capture behind the rain belongs to this break only: never shown again hours later.
@@ -209,33 +214,33 @@ final class BreakOverlayController {
         windowDisplays.removeAll()
         // A fading window must not catch clicks, and must not stay if the fade never completes.
         dying.forEach { $0.ignoresMouseEvents = true }
+        let closed = ClosedFlag()
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = breakFadeDuration
             dying.forEach { $0.animator().alphaValue = 0 }
         }, completionHandler: {
-            MainActor.assumeIsolated { [weak self] in
-                self?.closeWindowGroup(dying)
-            }
+            MainActor.assumeIsolated { Self.closeWindowGroup(dying, closed) }
         })
         // Fallback: even if the animation completion is swallowed by the
         // window server, the windows must not outlive the break.
-        DispatchQueue.main.asyncAfter(deadline: .now() + breakFadeDuration + 0.6) { [weak self] in
-            MainActor.assumeIsolated {
-                self?.closeWindowGroup(dying)
-            }
+        DispatchQueue.main.asyncAfter(deadline: .now() + breakFadeDuration + 0.6) {
+            MainActor.assumeIsolated { Self.closeWindowGroup(dying, closed) }
         }
         restoreSystemUI()
     }
 
-    /// Idempotent: closes each window at most once (track by identifier).
-    private func closeWindowGroup(_ group: [NSWindow]) {
-        for w in group where !closedWindows.contains(ObjectIdentifier(w)) {
-            closedWindows.insert(ObjectIdentifier(w))
+    /// Shared by the fade completion and its fallback, so one group is closed once. Not a set of window
+    /// identifiers: those are reused by new windows at the same address and grew for ever.
+    private final class ClosedFlag { var done = false }
+
+    private static func closeWindowGroup(_ group: [NSWindow], _ closed: ClosedFlag) {
+        guard !closed.done else { return }
+        closed.done = true
+        for w in group {
             w.orderOut(nil)
             w.close()
         }
     }
-    private var closedWindows: Set<ObjectIdentifier> = []
 
     // MARK: - Windows
 
@@ -389,10 +394,11 @@ final class BreakOverlayController {
         let screens = NSScreen.screens.filter { $0.frame.width >= 200 && $0.frame.height >= 200 }
         let byDisplay = Dictionary(screens.map { ($0.displayNumber, $0) }, uniquingKeysWith: { first, _ in first })
         guard windows.count == screens.count, windowDisplays.allSatisfy({ byDisplay[$0] != nil }) else {
-            // Topology changed while presenting — rebuild cleanly.
+            // Topology changed while presenting — rebuild cleanly. Still settling: stay hidden for the joint fade-in.
             teardownWindows()
             createWindows()
-            windows.forEach { $0.alphaValue = 1 }
+            let settling = Date() < shownAt.addingTimeInterval(Self.settleSeconds)
+            windows.forEach { $0.alphaValue = settling ? 0 : 1 }
             return
         }
         // Matched by display, not by list order: the order of NSScreen.screens can change.

@@ -230,3 +230,16 @@ public enum WorkLog {
         return f
     }
 }
+
+/// The day editor picks only hours and minutes, so an end before the start means the next morning (a night shift
+/// 22:00–06:00). An end equal to the start stays invalid: that is no interval, not a 24-hour one.
+public enum WorkDayTimes {
+    public static func end(start: Date, end: Date, calendar: Calendar) -> Date {
+        guard end < start else { return end }
+        return calendar.date(byAdding: .day, value: 1, to: end) ?? end
+    }
+
+    public static func isValid(start: Date, end: Date, calendar: Calendar) -> Bool {
+        Self.end(start: start, end: end, calendar: calendar) > start
+    }
+}
