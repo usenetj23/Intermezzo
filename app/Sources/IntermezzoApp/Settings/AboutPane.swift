@@ -86,7 +86,7 @@ struct AboutPane: View {
             Button("Sprawdź teraz") { updates.checkNow() }.settingsAnchor("about-sprawdz-teraz")
                 .disabled(!updates.canCheck)
                 .controlSize(.small)
-            Text("Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.")
+            Text("Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a sama aplikacja jest podpisana tym samym certyfikatem Developer ID. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.")
                 .settingsNote().settingsAnchor("about-aplikacja-pobiera-z-githuba-opis-naj")
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)

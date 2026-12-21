@@ -83,7 +83,7 @@ compiler	IntermezzoApp/Settings/RhythmExperimentSection.swift:50	Alternates the 
 compiler	IntermezzoKit/HealthMessages.swift:123	Amerykańska Akademia Okulistyki (AAO) nie widzi mocnych dowodów, że niebieskie światło z ekranów powoduje zmęczenie oczu, i nie zaleca okularów z filtrem. Przegląd Kaur 2022: wyniki badań są niespójne, a próby małe (ok. 20 osób). Systematyczny przegląd Blasioli i Baleiron: rola niebieskiego światła dla przyszłego zdrowia wzroku jest niepewna.\n\nCo faktycznie pomaga: przerwy, mruganie, światło i ergonomia. Tryb nocny bywa wygodny wieczorem, ale to nie jest leczenie zmęczenia oczu.\n\nŹródła: Harvard Health (AAO); Kaur i in. 2022; Blasioli i Baleiron (streszczenie).
 compiler	IntermezzoApp/Reports/ReportSummaryPage.swift:106	Amounts
 compiler	IntermezzoApp/Settings/ScriptGalleryPane.swift:72	Anuluj
-compiler	IntermezzoApp/Settings/AboutPane.swift:89	Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.
+compiler	IntermezzoApp/Settings/AboutPane.swift:89	Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a sama aplikacja jest podpisana tym samym certyfikatem Developer ID. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.
 compiler	IntermezzoApp/Settings/AwakePane.swift:101	Aplikacje
 compiler	IntermezzoApp/Settings/LightPane.swift:198	Aplikacje bez zmiany barw
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:142	Aplikacji nie ma na tym Macu: %@. Sprawdź uruchomione procesy przez System Events zamiast „tell application”.
@@ -1458,6 +1458,7 @@ runtime	-	Ignoruj
 runtime	-	Ignoruj naturalną pauzę
 runtime	-	Input Monitoring
 runtime	-	Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.
+runtime	-	Intermezzo %@ jest pobrane i zainstaluje się przy zamknięciu aplikacji.
 runtime	-	Jasna stal z połyskiem
 runtime	-	Jazda
 runtime	-	Kalendarz (tekst w wydarzeniu)

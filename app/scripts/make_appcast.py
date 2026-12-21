@@ -12,7 +12,13 @@ from xml.sax.saxutils import quoteattr
 
 REPO = "usenetj23/Intermezzo"
 APP_PLIST = "Intermezzo.app/Contents/Info.plist"
-SIGN_UPDATE = os.path.expanduser("~/.cache/intermezzo-build/artifacts/sparkle/Sparkle/bin/sign_update")
+def sign_update_path(env):
+    """Sparkle's sign_update in the folder build_app.sh fetched it to (INTERMEZZO_SCRATCH, as there)."""
+    scratch = env.get("INTERMEZZO_SCRATCH") or os.path.expanduser("~/.cache/intermezzo-build")
+    return os.path.join(scratch, "artifacts/sparkle/Sparkle/bin/sign_update")
+
+
+SIGN_UPDATE = sign_update_path(os.environ)
 SIGNATURE = re.compile(r'sparkle:edSignature="([A-Za-z0-9+/=]+)"\s+length="(\d+)"')
 
 
@@ -31,14 +37,26 @@ def read_bundle(zip_path):
 
 def read_bundle_dmg(dmg_path):
     """The same values from the app inside a disk image, mounted read-only and out of sight for a moment."""
-    with tempfile.TemporaryDirectory() as mount:
-        subprocess.run(["hdiutil", "attach", dmg_path, "-readonly", "-nobrowse", "-noautoopen", "-mountpoint", mount],
-                       check=True, capture_output=True)
-        try:
-            with open(os.path.join(mount, APP_PLIST), "rb") as f:
-                return bundle_values(plistlib.load(f))
-        finally:
-            subprocess.run(["hdiutil", "detach", mount, "-quiet"], check=False)
+    mount = tempfile.mkdtemp(prefix="intermezzo-dmg-")
+    attached = subprocess.run(["hdiutil", "attach", dmg_path, "-readonly", "-nobrowse", "-noautoopen", "-mountpoint", mount],
+                              capture_output=True, text=True)
+    if attached.returncode != 0:
+        os.rmdir(mount)
+        sys.exit(f"hdiutil could not mount {dmg_path}: {attached.stderr.strip()}")
+    try:
+        with open(os.path.join(mount, APP_PLIST), "rb") as f:
+            return bundle_values(plistlib.load(f))
+    finally:
+        detach(mount)
+
+
+def detach(mount):
+    """Unmounts the image, by force if something still holds it; never deletes files inside a mounted volume."""
+    for extra in ([], ["-force"]):
+        if subprocess.run(["hdiutil", "detach", mount, "-quiet", *extra]).returncode == 0:
+            os.rmdir(mount)
+            return
+    print(f"warning: {mount} is still mounted; unmount it with: hdiutil detach -force {mount}", file=sys.stderr)
 
 
 def name_problem(path, short_version):

@@ -2,10 +2,10 @@
 
 How to turn the zip that GitHub builds into a disk image that macOS opens without "Open Anyway": sign the app with a
 Developer ID certificate, let Apple notarise it, staple the ticket, put it in a signed and notarised DMG, publish it.
-Since 1.46.0 the release carries the DMG only; the zip from GitHub is the checked input, not a download.
+Since 1.46.1 the release carries the DMG only; the zip from GitHub is the checked input, not a download.
 
-State on 20 December 2026: every step up to the draft release was done with 1.45.2. Apple accepted it, and `spctl` reports
-`Notarized Developer ID` for the app from the final zip. The features listed under [Check the app](#6-check-the-app) were not tried yet.
+State on 21 December 2026: 1.45.2 was released as a notarised zip; every step up to the draft release was done with the
+DMG for 1.46.0, which was then held back for fixes and released as 1.46.1. Apple accepted the app and the DMG, and `spctl` reports `Notarized Developer ID` for both. The features listed under [Check the app](#6-check-the-app) were not tried yet.
 
 ## Facts about this app
 
@@ -79,7 +79,7 @@ Raise both version numbers, commit, push `main` and the tag to `usenetj23/Interm
 a clone where that repository is not `origin`, give its remote name instead:
 
 ```bash
-V=1.46.0
+V=1.46.1
 git tag "$V" && git push origin main "$V"
 gh run list -R usenetj23/Intermezzo --workflow release.yml --limit 1
 gh run watch -R usenetj23/Intermezzo <run id>

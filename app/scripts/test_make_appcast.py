@@ -51,6 +51,11 @@ class BuildAppcastTests(unittest.TestCase):
         self.assertIn("expected", make_appcast.name_problem("Intermezzo-1.45.2.dmg", "1.46.0"))
         self.assertIn("dmg or zip", make_appcast.name_problem("Intermezzo-1.46.0.pkg", "1.46.0"))
 
+    def test_sign_update_follows_the_build_scratch_folder(self):
+        self.assertEqual(make_appcast.sign_update_path({"INTERMEZZO_SCRATCH": "/x"}),
+                         "/x/artifacts/sparkle/Sparkle/bin/sign_update")
+        self.assertTrue(make_appcast.sign_update_path({}).endswith("/.cache/intermezzo-build/artifacts/sparkle/Sparkle/bin/sign_update"))
+
     def test_signature_is_parsed_from_sign_update_output(self):
         out = 'sparkle:edSignature="abc+/=" length="42"\n'
         self.assertEqual(make_appcast.SIGNATURE.search(out).groups(), ("abc+/=", "42"))

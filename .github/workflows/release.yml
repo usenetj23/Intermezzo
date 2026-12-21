@@ -76,6 +76,6 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
           else
-            # A draft: it is published once the notarised zip has replaced this one (docs/NOTARIZATION.md).
+            # A draft: it is published once the notarised DMG has replaced this zip (docs/NOTARIZATION.md).
             gh release create "$TAG" $FILES --draft --title "Intermezzo $VERSION" --generate-notes
           fi
