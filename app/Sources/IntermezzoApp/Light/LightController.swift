@@ -237,7 +237,9 @@ final class LightController: ObservableObject {
     /// Called once at launch. Always starts from the system colours, so a screen left tinted by an
     /// earlier crash is corrected here.
     func start() {
-        displays.restore()
+        // Undo a tint left by an earlier crash, but only when Light is ours to run: with Light off the tables
+        // may belong to another tool (Quartz itself resets them when a crashed process exits).
+        if isEnabled { displays.restore() }
         MonitorRegistry.shared.refresh()
         installSignalHandlers()
         let center = NotificationCenter.default
@@ -419,6 +421,8 @@ final class LightController: ObservableObject {
         if let was = wasActive, was != active { quickFade = true }
         wasActive = active
         refreshExclusions(fade: false)
+        // A display change whose event was missed or came during the throttle (wake, dock) is caught here.
+        rereadTablesIfDisplaysChanged()
         startFade(jump: firstTick)
         driveBrightness(general: current.kelvin, colourLux: measured, roomLux: roomLux)
         firstTick = false
@@ -610,6 +614,8 @@ final class LightController: ObservableObject {
     /// again (each write can make a display blink), except as a reminder every 30 s in case macOS reset it.
     private var lastWritten: [CGDirectDisplayID: Int] = [:]
     private var lastWriteDate = Date.distantPast
+    /// Intermezzo wrote a tint since the last restore: only then may it restore the tables (once).
+    private var weTinted = false
 
     private func applyNow(force: Bool = false, reason: String = "fade") {
         let wanted = Dictionary(uniqueKeysWithValues: displays.ids.map { ($0, Int(((shown[$0] ?? currentKelvin) / 10).rounded())) })
@@ -620,10 +626,18 @@ final class LightController: ObservableObject {
         lastWritten = wanted
         lastWriteDate = Date()
         let anyTint = displays.ids.contains { (shown[$0] ?? currentKelvin) < LightSettings.maxKelvin - 0.5 }
-        if !anyTint && !isEnabled && !previewing {
-            displays.restore()
-        } else {
+        // A fade back to neutral still under way counts as active until it arrives.
+        let lightActive = anyTint || previewing || (isEnabled && pausedUntil == nil)
+        switch GammaOwnership.action(lightActive: lightActive, weTinted: weTinted) {
+        case .apply:
             displays.apply(kelvin: { [shown, currentKelvin] in shown[$0] ?? currentKelvin })
+            if anyTint { weTinted = true }
+        case .restoreOnce:
+            displays.restore()
+            weTinted = false
+            LightLog.detail("gamma handed back to macOS")
+        case .leaveAlone:
+            break   // off or paused: another tool (f.lux, Lunar, a calibration) may own the tables now
         }
         if displays.unsupported != unsupportedDisplays { unsupportedDisplays = displays.unsupported }
     }
@@ -679,15 +693,20 @@ final class LightController: ObservableObject {
 
     /// After wake-up, a changed display set or a Space change some apps and drivers reset the tables.
     private func reapply(rereadOriginals: Bool) {
+        // Reading the tables resets the screen to its own colours for a moment, so it is done only when the
+        // set of displays changed; waking up or changing Space just puts our colour back. The check itself is
+        // never throttled: a monitor that reconnects a second after wake must not be skipped.
+        if rereadOriginals { rereadTablesIfDisplaysChanged() }
         guard Date().timeIntervalSince(lastReapply) > 2 else { return }
         lastReapply = Date()
-        // Reading the tables resets the screen to its own colours for a moment, so it is done only when the
-        // set of displays changed; waking up or changing Space just puts our colour back.
-        if rereadOriginals && displays.displaySetChanged() {
-            Trace.log("light: displays changed, reading their tables again")
-            displays.refreshOriginals()
-        }
         if isEnabled || previewing { applyNow(force: true, reason: "put back after wake, Space or display change") }
+    }
+
+    private func rereadTablesIfDisplaysChanged() {
+        // Reading starts with a restore: with Light off that would wipe another tool's tables.
+        guard isEnabled || previewing, displays.displaySetChanged() else { return }
+        Trace.log("light: displays changed, reading their tables again")
+        displays.refreshOriginals()
     }
 
     // MARK: Preview

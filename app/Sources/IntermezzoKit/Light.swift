@@ -7,6 +7,7 @@ public enum ColorTemperature {
     /// Channel gains (0...1) that turn a 6500 K white point into one at `kelvin`.
     /// Uses Tanner Helland's blackbody fit; the input is limited to 1000...6500 K.
     public static func multipliers(kelvin: Double) -> (r: Double, g: Double, b: Double) {
+        guard kelvin.isFinite else { return (1, 1, 1) }   // bad stored data: leave the screen neutral
         let raw = channels(min(max(kelvin, 1000), 6500))
         let ref = channels(6500)
         return (min(1, raw.r / ref.r), min(1, raw.g / ref.g), min(1, raw.b / ref.b))

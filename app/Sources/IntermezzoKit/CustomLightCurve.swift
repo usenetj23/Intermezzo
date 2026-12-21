@@ -16,6 +16,8 @@ public struct CustomLightCurve: Equatable, Sendable {
     }
 
     static func snap(_ kelvin: Double) -> Double {
+        // min/max let NaN through; it would reach the gamma tables and trap in `encoded`.
+        guard kelvin.isFinite else { return LightSettings.maxKelvin }
         let clamped = min(max(kelvin, LightSettings.minKelvin), LightSettings.maxKelvin)
         return (clamped / step).rounded() * step
     }

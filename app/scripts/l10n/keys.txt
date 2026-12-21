@@ -114,7 +114,7 @@ compiler	IntermezzoApp/Settings/BreaksPane.swift:195	Before Fade Out
 compiler	IntermezzoApp/Settings/BreaksPane.swift:196	Before Finish
 compiler	IntermezzoApp/Settings/LightPane.swift:277	BetterDisplay
 compiler	IntermezzoApp/Settings/LightPane.swift:310	BetterDisplay nie jest uruchomiony
-compiler	IntermezzoApp/Light/BetterDisplayLight.swift:386	BetterDisplay nie wyłączył True Tone (ta funkcja wymaga wersji Pro).
+compiler	IntermezzoApp/Light/BetterDisplayLight.swift:411	BetterDisplay nie wyłączył True Tone (ta funkcja wymaga wersji Pro).
 compiler	IntermezzoApp/Settings/GeneralPane.swift:110	Bez blokady ekranu: zalicz jako nieobecność od %lld min
 compiler	IntermezzoApp/Settings/AIPane.swift:81	Bez klucza (zwykle tak jest przy lokalnym serwerze).
 compiler	IntermezzoApp/Settings/LightPane.swift:56	Bez zmiany barwy: %@
@@ -369,7 +369,7 @@ compiler	IntermezzoApp/Hotkeys.swift:55	Key %lld
 compiler	IntermezzoApp/Settings/GeneralPane.swift:322	Keyboard Shortcuts
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:114	Kiedy przerwa ma zostać odłożona lub pominięta?
 compiler	IntermezzoApp/Light/ScreenBrightnessController.swift:215	Klapa zamknięta: brak odniesienia dla automatu, monitory wracają do korektora.
-compiler	IntermezzoApp/Light/LightController.swift:469	Klapa zamknięta: czujnik nie widzi pokoju, działa sam harmonogram.
+compiler	IntermezzoApp/Light/LightController.swift:473	Klapa zamknięta: czujnik nie widzi pokoju, działa sam harmonogram.
 compiler	IntermezzoApp/Settings/BreakStyleSection.swift:16	Klasyczna
 compiler	IntermezzoApp/Settings/LightPane.swift:138	Klasyczne
 compiler	IntermezzoApp/Settings/WorkLogPane.swift:211	Kliknij dzień w kalendarzu, aby zobaczyć jego log i go poprawić. Nadgodziny = praca poza godzinami pracy, w dni wolne cała praca; rozliczane w dół do pełnych 15 min, za każdy dzień osobno dla biura i pracy zdalnej. ✎ = korekta ręczna.
@@ -680,8 +680,8 @@ compiler	IntermezzoKit/BreakMessage.swift:150	Prawdziwa przerwa obiadowa
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:119	Preview — 8 s, click-through
 compiler	IntermezzoApp/Settings/LightPane.swift:129	Profil
 compiler	IntermezzoApp/Settings/BreakPresetSection.swift:37	Profil ustawia rytm pracy i długość przerw. Dowody są ograniczone (małe próby, konsensus) — dobierz to, co pasuje do Twojej pracy; suwaki poniżej nadal działają.
-compiler	IntermezzoApp/Light/LightController.swift:464	Profil „Własne (wg zegara)” nie korzysta z czujnika: wybierz „Własne (wg Słońca)” albo gotowy profil.
-compiler	IntermezzoApp/Light/LightController.swift:477	Profil „Własne (wg zegara)” nie zmienia barwy według czujnika: odczyt służy tylko korektorowi jasności.
+compiler	IntermezzoApp/Light/LightController.swift:468	Profil „Własne (wg zegara)” nie korzysta z czujnika: wybierz „Własne (wg Słońca)” albo gotowy profil.
+compiler	IntermezzoApp/Light/LightController.swift:481	Profil „Własne (wg zegara)” nie zmienia barwy według czujnika: odczyt służy tylko korektorowi jasności.
 compiler	IntermezzoApp/Settings/PomodoroPlanSection.swift:53	Project
 compiler	IntermezzoApp/Settings/ProjectSensorsSection.swift:18	Project sensors
 compiler	IntermezzoApp/Settings/PomodoroProjectsSection.swift:18	Projects
@@ -898,7 +898,7 @@ compiler	IntermezzoApp/Settings/FocusRolesView.swift:43	Telefon przełącza Focu
 compiler	IntermezzoApp/Settings/LightPane.swift:349	Tempo zmiany barwy: najwyżej %lld K na minutę
 compiler	IntermezzoApp/Light/ScreenBrightnessController.swift:216	Ten Mac nie ma wbudowanego ekranu: automat (nity) jest niedostępny, monitory używają korektora.
 compiler	IntermezzoApp/Light/ScreenBrightnessController.swift:239	Ten Mac nie pozwala zmieniać jasności wbudowanego ekranu: działa tylko na monitorach przez BetterDisplay.
-compiler	IntermezzoApp/Light/LightController.swift:473	Ten Mac nie udostępnia czujnika światła: działa sam harmonogram.
+compiler	IntermezzoApp/Light/LightController.swift:477	Ten Mac nie udostępnia czujnika światła: działa sam harmonogram.
 compiler	IntermezzoApp/Settings/AIPane.swift:154	Ten adres jest poza Twoją siecią: wysyłane dane opuszczą ten komputer.
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:198	Ten skrypt nie ma nastaw. Dodaj na początku kodu linię „property nazwa : wartość”, a pojawi się tutaj jako pole.
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:93	Ten skrypt zawiera: %@. Sprawdź go przed zapisaniem.
@@ -1256,7 +1256,7 @@ compiler	IntermezzoApp/Settings/RulesPane.swift:26	nazwa aplikacji / tekst
 compiler	IntermezzoApp/Settings/LightBrightnessSection.swift:106	nie działa (Światło wyłączone lub wstrzymane)
 compiler	IntermezzoApp/Settings/ActionConditionsView.swift:57	nie podczas spotkania
 compiler	IntermezzoApp/Settings/LightPane.swift:312	nie zainstalowany
-compiler	IntermezzoApp/Light/LightController.swift:500	nieznana (wpisz współrzędne)
+compiler	IntermezzoApp/Light/LightController.swift:504	nieznana (wpisz współrzędne)
 compiler	IntermezzoApp/Settings/GeneralPane.swift:238	no VPN connection detected
 compiler	IntermezzoApp/Settings/GeneralPane.swift:171	no holiday event today
 compiler	IntermezzoApp/Settings/GeneralPane.swift:228	no matching event in calendar — breaks held
@@ -1270,7 +1270,7 @@ compiler	IntermezzoApp/Settings/StatisticsPane.swift:219	pominięte lub odroczon
 compiler	IntermezzoApp/Reports/ReportSummaryPage.swift:70	pomodoros
 compiler	IntermezzoApp/Settings/WorkLogPane.swift:90	poza strefą pracy
 compiler	IntermezzoApp/Settings/DiagnosticsPane.swift:84	przepuszcza
-compiler	IntermezzoApp/Light/LightController.swift:499	przybliżona, ze strefy czasowej %@
+compiler	IntermezzoApp/Light/LightController.swift:503	przybliżona, ze strefy czasowej %@
 compiler	IntermezzoApp/Settings/LightMonitorsSection.swift:53	przyciemnienie %lld%%
 compiler	IntermezzoApp/Settings/WorkLogPane.swift:161	router %@
 compiler	IntermezzoApp/Settings/BreaksPane.swift:228	s po
@@ -1298,13 +1298,13 @@ compiler	IntermezzoApp/WorkLog/WorkZoneProbe.swift:107	w zasięgu: %@
 compiler	IntermezzoApp/Settings/GeneralPane.swift:307	waiting for first GPS fix…
 compiler	IntermezzoApp/Settings/ConsistencyHeatmapView.swift:45	więcej
 compiler	IntermezzoApp/Settings/AIPane.swift:77	wklej klucz, jeśli serwer go wymaga
-compiler	IntermezzoApp/Light/LightController.swift:496	wpisana ręcznie
+compiler	IntermezzoApp/Light/LightController.swift:500	wpisana ręcznie
 compiler	IntermezzoApp/AI/AppleOnDeviceProvider.swift:25	wymaga macOS 26 lub nowszego z Apple Intelligence
 compiler	IntermezzoApp/AI/SettingsAssistantSheet.swift:89	wyłączone
 compiler	IntermezzoApp/Settings/AIPane.swift:169	wyłączony
 compiler	IntermezzoApp/Settings/LightMonitorsSection.swift:54	własna jasność
 compiler	IntermezzoApp/AI/SettingsAssistantSheet.swift:89	włączone
-compiler	IntermezzoApp/Light/LightController.swift:497	z lokalizacji Maca
+compiler	IntermezzoApp/Light/LightController.swift:501	z lokalizacji Maca
 compiler	IntermezzoApp/Settings/WorkLogPane.swift:151	zapamiętane
 compiler	IntermezzoApp/WorkLog/WorkZoneProbe.swift:108	zdalnie, VPN: %@
 compiler	IntermezzoApp/Settings/RelaxationAudioSection.swift:72	· %@

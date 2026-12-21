@@ -107,6 +107,17 @@ final class BetterDisplayLight: ObservableObject {
 
     // MARK: Connection
 
+    /// The attached displays the device list was read with.
+    private var devicesSeenWith: Set<UInt32> = []
+
+    static func attachedDisplays() -> Set<UInt32> {
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return [] }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetActiveDisplayList(count, &ids, &count) == .success else { return [] }
+        return Set(ids.prefix(Int(count)))
+    }
+
     func checkConnection() async {
         guard Self.isInstalled else { link = .notInstalled; return }
         guard isRunning else { link = .notRunning; return }
@@ -221,6 +232,9 @@ final class BetterDisplayLight: ObservableObject {
     /// After the screens wake or change, a monitor may come back at another brightness: what was set last no
     /// longer tells a manual change apart.
     func displaysChanged() {
+        // The list of monitors is read again on the next pass, which runs now instead of after the recheck.
+        devicesSeenWith = []
+        lastPassKey = ""
         guard !state.lastSetBrightness.isEmpty else { return }
         LightLog.detail("betterdisplay: displays woke or changed, last values forgotten")
         state.lastSetBrightness = [:]
@@ -228,7 +242,12 @@ final class BetterDisplayLight: ObservableObject {
     }
 
     private func dim(goalFor: (UInt32) -> DisplayBrightnessGoal, neutral: Set<UInt32>, untouched: Set<UInt32>) async {
-        if devices.isEmpty { await checkConnection() }
+        // A monitor docked (or unplugged) since the list was read must be driven (or dropped) now.
+        let attached = Self.attachedDisplays()
+        if devices.isEmpty || DisplaySetPolicy.needsRefresh(known: devicesSeenWith, active: attached) {
+            await checkConnection()
+            devicesSeenWith = attached
+        }
         let elsewhere = Set(devices.map(\.displayID).filter { goalFor(UInt32($0)) == .elsewhere })
         for id in elsewhere { await release(id) }
         // Linked displays move together, so a display that must stay different needs the group switched off.
@@ -236,8 +255,12 @@ final class BetterDisplayLight: ObservableObject {
         let evening = devices.contains { goalFor(UInt32($0.displayID)).drives }
         let differing = Set(devices.filter { !untouched.contains(UInt32($0.displayID)) && !elsewhere.contains($0.displayID) }
             .map { Self.describe(goalFor(UInt32($0.displayID))) }).count > 1
-        if unlinkEnabled, evening, !neutral.isEmpty || !untouched.isEmpty || differing, state.disabledGroups.isEmpty {
+        let needsUnlinked = !neutral.isEmpty || !untouched.isEmpty || differing
+        if unlinkEnabled, evening, needsUnlinked, state.disabledGroups.isEmpty {
             await disableGroups()
+        } else if !needsUnlinked, !state.disabledGroups.isEmpty {
+            // The exception is over (with the equaliser on, the evening never "ends"): link the displays again.
+            await releaseGroups()
         }
         // Displays that BetterDisplay keeps in step with another one are left to that one.
         let managed = devices.filter { state.followerOf[String($0.displayID)] == nil && !elsewhere.contains($0.displayID) }
@@ -374,9 +397,11 @@ final class BetterDisplayLight: ObservableObject {
 
     private func switchTrueToneOff() async {
         guard !state.trueToneWasOn, !trueToneChecked else { return }
-        trueToneChecked = true
         let answer = await send("get", [("trueTone", nil)])
-        guard answer?.result == true, answer?.payload == "on" else { return }
+        // No answer (BetterDisplay still starting at login): ask again on the next pass.
+        guard answer?.result == true else { return }
+        trueToneChecked = true
+        guard answer?.payload == "on" else { return }
         LightLog.detail("betterdisplay: True Tone off")
         if await send("set", [("trueTone", "off")])?.result == true {
             state.trueToneWasOn = true
