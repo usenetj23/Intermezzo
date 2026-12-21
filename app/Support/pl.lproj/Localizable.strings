@@ -862,6 +862,7 @@
 "Pomodoro Technique" = "Technika Pomodoro";
 "Pomodoro i projekty" = "Pomodoro i projekty";
 "Pomodoro mode is off, so the experiment is paused. Your settings stay at the last rhythm until you stop it." = "Tryb Pomodoro jest wyłączony, więc eksperyment jest wstrzymany. Ustawienia zostają przy ostatnim rytmie, dopóki go nie zatrzymasz.";
+"Pomodoro sprzed %@ nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie." = "Pomodoro sprzed %@ nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie.";
 "Pomodoro statistics" = "Statystyki Pomodoro";
 "Pomodoro structures work into focused sprints with a real break after each. Turn it on to pick a preset." = "Pomodoro dzieli pracę na skupione sprinty z prawdziwą przerwą po każdym. Włącz, by wybrać wzorzec.";
 "Pomodoros" = "Pomodoro";

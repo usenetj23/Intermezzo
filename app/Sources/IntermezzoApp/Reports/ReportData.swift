@@ -8,6 +8,13 @@ struct ReportData {
     var projects: [PomodoroProject] = []
     var breaks: [RibbonBreak] = []
     var meetings: [DateInterval] = []
+    /// Set once older pomodoros were dropped: a period starting earlier is incomplete.
+    var historyStartsAt: Date?
+
+    /// The date from which `interval` has all its pomodoros, when it starts earlier (nil: complete).
+    func incompleteBefore(_ interval: DateInterval) -> Date? {
+        ReportCompleteness.incompleteBefore(historyStartsAt: historyStartsAt, periodStart: interval.start)
+    }
 
     /// Reads the pomodoro ledger, SwiftData breaks and (if allowed) calendar busy times for `range`.
     @MainActor
@@ -24,7 +31,8 @@ struct ReportData {
             return RibbonBreak(start: record.startedAt, end: finish, skipped: record.wasSkipped)
         }
         return ReportData(records: ledger.records, projects: ledger.projects, breaks: breaks,
-                          meetings: WorkDetector.shared.busyIntervals(from: interval.start, to: interval.end))
+                          meetings: WorkDetector.shared.busyIntervals(from: interval.start, to: interval.end),
+                          historyStartsAt: ledger.historyStartsAt)
     }
 
     /// Dates in the report follow the app language (the format templates stay fixed).

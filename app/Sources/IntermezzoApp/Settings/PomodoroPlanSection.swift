@@ -144,6 +144,7 @@ struct PomodoroStatsSection: View {
     @ObservedObject private var pomodoro = PomodoroController.shared
     @State private var reportPeriod = ReportPeriod.week
     @State private var reportError: String?
+    @State private var reportNotice: String?
 
     var body: some View {
         let today = pomodoro.completedToday()
@@ -196,6 +197,7 @@ struct PomodoroStatsSection: View {
                 Button("Export report…", action: exportReport).settingsAnchor("focus-export-report")
             }
             if let reportError { Text(reportError).font(.caption).foregroundStyle(.red) }
+            if let reportNotice { Text(reportNotice).font(.caption).foregroundStyle(.orange) }
         }
     }
 
@@ -214,6 +216,10 @@ struct PomodoroStatsSection: View {
                 try ReportExporter.exportPDF(data: data, range: range, to: url)
             }
             reportError = nil
+            // A CSV has no room for a note: the warning is shown here (the PDF carries it on its first page).
+            reportNotice = data.incompleteBefore(range.interval(calendar: .current)).map {
+                String(localized: "Pomodoro sprzed \(ReportSummaryPage.day($0)) nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie.")
+            }
         } catch {
             reportError = error.localizedDescription
         }

@@ -630,6 +630,8 @@ STRINGS = {
     "Other": "Ktoś mi przerwał",
     "Intermezzo report": "Raport Intermezzo",
     "By project": "Według projektu",
+    "Pomodoro sprzed %@ nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie.":
+        "Pomodoro sprzed %@ nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie.",
     "No data for this period": "Brak danych za ten okres",
     "+ %lld more projects": "Pozostałe projekty: %lld",
     "Amounts": "Kwoty",

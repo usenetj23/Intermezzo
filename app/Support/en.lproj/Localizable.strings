@@ -862,6 +862,7 @@
 "Pomodoro Technique" = "Pomodoro Technique";
 "Pomodoro i projekty" = "Pomodoro and projects";
 "Pomodoro mode is off, so the experiment is paused. Your settings stay at the last rhythm until you stop it." = "Pomodoro mode is off, so the experiment is paused. Your settings stay at the last rhythm until you stop it.";
+"Pomodoro sprzed %@ nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie." = "Pomodoros before %@ are no longer kept: this period is incomplete, and the totals and amounts may be too low.";
 "Pomodoro statistics" = "Pomodoro statistics";
 "Pomodoro structures work into focused sprints with a real break after each. Turn it on to pick a preset." = "Pomodoro structures work into focused sprints with a real break after each. Turn it on to pick a preset.";
 "Pomodoros" = "Pomodoros";

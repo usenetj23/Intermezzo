@@ -627,6 +627,8 @@ STRINGS = {
     "Other": "Other",
     "Intermezzo report": "Intermezzo report",
     "By project": "By project",
+    "Pomodoro sprzed %@ nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie.":
+        "Pomodoros before %@ are no longer kept: this period is incomplete, and the totals and amounts may be too low.",
     "No data for this period": "No data for this period",
     "+ %lld more projects": "+ %lld more",
     "Amounts": "Amounts",
