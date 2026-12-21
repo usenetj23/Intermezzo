@@ -370,11 +370,11 @@ extension SettingsSearch {
         .init(.about, "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.", anchor: "about-intermezzo-jest-darmowe-i-takie-zost"),
         .init(.about, "Otwórz logi…", anchor: "about-otworz-logi"),
         .init(.about, "Ustawienia systemowe…", anchor: "about-ustawienia-systemowe"),
-        .init(.about, "Sprawdzaj raz na dobę, czy jest nowa wersja", anchor: "about-sprawdzaj-raz-na-dobe-czy-jest-nowa"),
-        .init(.about, "Sprawdź teraz", anchor: "about-sprawdz-teraz"),
-        .init(.about, "Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań.", anchor: "about-aplikacja-pyta-github-o-najnowsze-wy"),
         .init(.about, "Kopiuje do schowka wersję aplikacji i macOS, model Maca, monitory, stan uprawnień i funkcje, które się wycofały, oraz kilka linii dziennika o świetle i multimediach. Bez nazw sieci, tytułów z kalendarza, miejsc i nazwy użytkownika. Nic nie jest wysyłane: wklej to do zgłoszenia na GitHubie.", anchor: "about-kopiuje-do-schowka-wersje-aplikacji"),
-        .init(.about, "Otwórz stronę wydania", anchor: "about-otworz-strone-wydania"),
-        .init(.about, "Pomiń tę wersję", anchor: "about-pomin-te-wersje"),
+        .init(.about, "Nowe wersje", anchor: "about-nowe-wersje"),
+        .init(.about, "Sprawdź teraz", anchor: "about-sprawdz-teraz"),
+        .init(.about, "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.", anchor: "about-aplikacja-pobiera-z-githuba-opis-naj"),
+        .init(.about, "Otwórz stronę wydań", anchor: "about-otworz-strone-wydan"),
+        .init(.about, "Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.", anchor: "about-ta-kompilacja-nie-ma-klucza-do-spra"),
     ]
 }

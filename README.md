@@ -152,7 +152,7 @@ Nothing is sent unless you click one of these features. Window titles, network n
 
 **Coming from 1.45.0 or older:** macOS ties permissions to the signature, which changed in 1.45.2, so it asks for them once more. If a switch in System Settings is on but Intermezzo does not see it, remove the entry and add it again.
 
-Intermezzo never updates itself. **Settings › About** can check GitHub once a day for a newer release (off by default).
+Since 1.46 Intermezzo can update itself through [Sparkle](https://sparkle-project.org) (off by default). In **Settings › About › New versions** choose to be asked about each new release or to have it installed when the app quits. An update is installed only if its EdDSA signature matches the key built into the app and Apple has notarised it. Versions up to 1.45.2 have to be updated by hand once.
 
 ### Verifying a download
 
@@ -172,7 +172,7 @@ Other checks:
 
 ## Privacy
 
-No account, no telemetry, no server. The only network requests are the optional weather effect on the break screen ([Open-Meteo](https://open-meteo.com), receives the coordinates of your location), an optional YouTube background, the optional update check and the AI features if you turn them on. [PRIVACY.md](PRIVACY.md) lists each one and what it sends.
+No account, no telemetry, no server. The only network requests are the optional weather effect on the break screen ([Open-Meteo](https://open-meteo.com), receives the coordinates of your location), an optional YouTube background, the optional update check (Sparkle) and the AI features if you turn them on. [PRIVACY.md](PRIVACY.md) lists each one and what it sends.
 
 ## Known limitations
 

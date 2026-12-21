@@ -4,14 +4,14 @@ How to turn the zip that GitHub builds into one that macOS opens without "Open A
 certificate, let Apple notarise it, staple the ticket, publish it.
 
 State on 20 December 2026: every step up to the draft release was done with 1.45.2. Apple accepted it, and `spctl` reports
-`Notarized Developer ID` for the app from the final zip. The features listed under [Check the app](#5-check-the-app) were not tried yet.
+`Notarized Developer ID` for the app from the final zip. The features listed under [Check the app](#6-check-the-app) were not tried yet.
 
 ## Facts about this app
 
 | | |
 |---|---|
 | Bundle identifier | `com.automit.Intermezzo` (never change it: macOS ties permissions to it) |
-| Contents | one arm64 executable, no frameworks or helpers, so one signature is enough (no `--deep`) |
+| Contents | one arm64 executable and `Contents/Frameworks/Sparkle.framework` with its helpers `Autoupdate` and `Updater.app` (no XPC services): sign from the inside out, never with `--deep` |
 | Version | `CFBundleShortVersionString` and `CFBundleVersion` in `app/Support/Info.plist` |
 | Provisioning profile | not needed |
 | Release file | `Intermezzo-<version>.zip` and its `.sha256` |
@@ -40,6 +40,23 @@ On another Mac:
    ```
 
 Never commit the `.p12`, a password or an API key.
+
+### The update key (Sparkle)
+
+Every update and the feed that lists it are signed with an EdDSA key. Its public half is `SUPublicEDKey` in
+`app/Support/Info.plist`, and the private half is in the login Keychain of the Mac that releases. `sign_update` and
+`generate_keys` come with Sparkle: `scripts/build_app.sh` fetches them into `~/.cache/intermezzo-build/artifacts/sparkle/Sparkle/bin`.
+
+```bash
+S=~/.cache/intermezzo-build/artifacts/sparkle/Sparkle/bin
+$S/generate_keys -p    # prints the public key if the Keychain already has one
+$S/generate_keys       # otherwise creates the pair once and prints the public key for Info.plist
+```
+
+Keep an offline copy of the private key (`$S/generate_keys -x <file>`, then into a password manager, not into a
+synced folder). **If it is lost, installed copies can never verify an update again** and everyone has to download the
+next version by hand. On another Mac: `$S/generate_keys -f <file>`. A build without `SUPublicEDKey` (a fork, a
+checkout before the key was added) does not start Sparkle and says so in Settings › About.
 
 ## What this repository has for it
 
@@ -81,12 +98,17 @@ gh attestation verify "Intermezzo-$V.zip" -R usenetj23/Intermezzo
 ditto -x -k "Intermezzo-$V.zip" .
 ls Intermezzo.app/Contents/Resources/Metadata.appintents
 xattr -cr Intermezzo.app
-codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "Developer ID Application" Intermezzo.app
+ID="Developer ID Application"
+FW=Intermezzo.app/Contents/Frameworks/Sparkle.framework
+codesign --force --options runtime --timestamp --sign "$ID" "$FW/Versions/B/Autoupdate"
+codesign --force --options runtime --timestamp --sign "$ID" "$FW/Versions/B/Updater.app"
+codesign --force --options runtime --timestamp --sign "$ID" "$FW"
+codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "$ID" Intermezzo.app
 codesign --verify --strict --verbose=2 Intermezzo.app
 codesign -dvv Intermezzo.app 2>&1 | grep -E "Identifier|flags|Authority|Timestamp"
 ```
 
-The last command must show `flags=0x10000(runtime)`, `Authority=Developer ID Application`, a `Timestamp` and the
+Sparkle's helpers first, the app last, and no `--deep`: the app's entitlements must not reach them. The last command must show `flags=0x10000(runtime)`, `Authority=Developer ID Application`, a `Timestamp` and the
 identifier from the table.
 
 ### 3. Notarise
@@ -118,7 +140,20 @@ shasum -a 256 "Intermezzo-$V.zip" | tee "Intermezzo-$V.zip.sha256"
 `spctl` must say `accepted` and `source=Notarized Developer ID`. Change nothing in the app after signing: any change breaks
 the signature and the ticket.
 
-### 5. Check the app
+### 5. Write the update feed
+
+`appcast.xml` tells installed copies about this version. The script reads the versions from the zip, signs the zip and
+the feed with the update key from the Keychain (the Keychain may ask once, choose Always Allow) and takes the release
+notes from the draft release, so write them first.
+
+```bash
+<clone>/app/scripts/make_appcast.py "Intermezzo-$V.zip"
+```
+
+It must end with `feed signed and verified`. Do not edit `appcast.xml` afterwards: the app rejects a feed whose
+signature does not match. To change the notes, edit the release and run the script again.
+
+### 6. Check the app
 
 Unpack the new zip on a Mac that never ran Intermezzo, after downloading it with a browser or sending it by AirDrop, so that
 macOS treats it as downloaded. It must open after the usual "downloaded from the Internet" question, without Privacy &
@@ -129,6 +164,9 @@ Security. Then try what the hardened runtime could stop:
 - pausing music (MediaRemote) and the ambient-light reading;
 - the rain and glass effects (Screen Recording) and the typing pause (Input Monitoring);
 - Intermezzo's actions in Shortcuts, opening at login, notifications.
+- updates: Settings › About shows "New versions" (not the note about a missing key), and "Check now" answers that this
+  is the newest version once the release is published. From the second Sparkle release on, install the previous one
+  and let it update itself to this one.
 
 If one fails, look for a missing entitlement:
 
@@ -136,12 +174,25 @@ If one fails, look for a missing entitlement:
 log show --last 5m --predicate 'process == "tccd" AND eventMessage CONTAINS "entitlement"'
 ```
 
-### 6. Publish
+### 7. Publish
 
 ```bash
-gh release upload "$V" "Intermezzo-$V.zip" "Intermezzo-$V.zip.sha256" -R usenetj23/Intermezzo --clobber
+gh release upload "$V" "Intermezzo-$V.zip" "Intermezzo-$V.zip.sha256" appcast.xml -R usenetj23/Intermezzo --clobber
 gh release edit "$V" -R usenetj23/Intermezzo --draft=false --latest
 ```
+
+Installed copies see the new version only once the release is published and marked latest: they read
+`releases/latest/download/appcast.xml`. Check it after publishing:
+
+```bash
+curl -sL https://github.com/usenetj23/Intermezzo/releases/latest/download/appcast.xml | grep shortVersionString
+```
+
+## With the first release that has Sparkle
+
+- Copies up to 1.45.2 have no Sparkle: their own check still points people to the release page, and they update by hand
+  once. From then on Sparkle takes over. Someone who had the daily check on gets "Check daily and ask".
+- Sparkle replaces the app in place and keeps the Developer ID signature, so permissions stay.
 
 ## With the first notarised release
 
@@ -179,6 +230,8 @@ Whoever can read these secrets can sign software in the developer's name.
 | `Invalid`: hardened runtime not enabled, no secure timestamp | `--options runtime` or `--timestamp` was left out |
 | `stapler` error 65 | the app was signed or changed again after it was sent: repeat from step 3 |
 | `source=Unnotarized Developer ID` | signed, not notarised yet; normal before step 3 (`syspolicy_check` fails then too) |
+| `sign_update`: no key in the Keychain | wrong Mac or user: import the key with `generate_keys -f`, see [The update key](#the-update-key-sparkle) |
+| The app reports "the update is improperly signed" | the zip was changed after `make_appcast.py` (packed again, uploaded another one): run step 5 again and upload both |
 | `errSecInternalComponent` | the Keychain is locked or refused the key: run it in Terminal on the Mac itself and choose Always Allow |
 
 Apple: [Notarizing macOS software before distribution](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution),

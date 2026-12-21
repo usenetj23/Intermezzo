@@ -772,32 +772,28 @@ STRINGS = {
         "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.",
     "Aktualizacje":
         "Aktualizacje",
-    "Sprawdzaj raz na dobę, czy jest nowa wersja":
-        "Sprawdzaj raz na dobę, czy jest nowa wersja",
+    "Nowe wersje":
+        "Nowe wersje",
+    "Tylko gdy sprawdzę sam":
+        "Tylko gdy sprawdzę sam",
+    "Sprawdzaj codziennie i pytaj":
+        "Sprawdzaj codziennie i pytaj",
+    "Instaluj automatycznie":
+        "Instaluj automatycznie",
     "Sprawdź teraz":
         "Sprawdź teraz",
-    "Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań.":
-        "Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań.",
-    "Sprawdzam…":
-        "Sprawdzam…",
-    "Masz najnowszą wersję (%@)":
-        "Masz najnowszą wersję (%@)",
-    "Dostępna wersja %@":
-        "Dostępna wersja %@",
-    "Otwórz stronę wydania":
-        "Otwórz stronę wydania",
-    "Pomiń tę wersję":
-        "Pomiń tę wersję",
-    "Nie udało się sprawdzić: %@":
-        "Nie udało się sprawdzić: %@",
-    "nieoczekiwana odpowiedź GitHub":
-        "nieoczekiwana odpowiedź GitHub",
+    "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.":
+        "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.",
+    "Otwórz stronę wydań":
+        "Otwórz stronę wydań",
+    "Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.":
+        "Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.",
     "Dostępna nowa wersja":
         "Dostępna nowa wersja",
-    "Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo.":
-        "Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo.",
-    "Zobacz":
-        "Zobacz",
+    "Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.":
+        "Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.",
+    "Pokaż szczegóły":
+        "Pokaż szczegóły",
     "Automatyzacja: stan i zdarzenia":
         "Automatyzacja: stan i zdarzenia",
     "Publikuj stan i zdarzenia dla innych programów":

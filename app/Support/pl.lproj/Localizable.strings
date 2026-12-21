@@ -106,7 +106,7 @@
 "Aplikacja" = "Aplikacja";
 "Aplikacja na pierwszym planie" = "Aplikacja na pierwszym planie";
 "Aplikacja otwarta" = "Aplikacja otwarta";
-"Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań." = "Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań.";
+"Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo." = "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.";
 "Aplikacja z przodu" = "Aplikacja z przodu";
 "Aplikacje" = "Aplikacje";
 "Aplikacje bez zmiany barw" = "Aplikacje bez zmiany barw";
@@ -321,7 +321,6 @@
 "Dostosowuj barwę ekranu do pory dnia" = "Dostosowuj barwę ekranu do pory dnia";
 "Dostosowuj jasność ekranu do pory dnia i światła w pokoju" = "Dostosowuj jasność ekranu do pory dnia i światła w pokoju";
 "Dostępna nowa wersja" = "Dostępna nowa wersja";
-"Dostępna wersja %@" = "Dostępna wersja %@";
 "Dostępne modele" = "Dostępne modele";
 "Dotyczy tylko tego monitora, na którym okno zajmuje cały ekran (film, gra, prezentacja). Pozostałe monitory zostają ocieplone." = "Dotyczy tylko tego monitora, na którym okno zajmuje cały ekran (film, gra, prezentacja). Pozostałe monitory zostają ocieplone.";
 "Drink some water" = "Napij się wody";
@@ -456,8 +455,9 @@
 "Input Monitoring" = "Monitorowanie wprowadzania";
 "Instalacja nie powiodła się." = "Instalacja nie powiodła się.";
 "Install" = "Zainstaluj";
+"Instaluj automatycznie" = "Instaluj automatycznie";
 "Intermezzo" = "Intermezzo";
-"Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo." = "Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo.";
+"Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane." = "Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.";
 "Intermezzo Intelligence" = "Intermezzo Intelligence";
 "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty." = "Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.";
 "Intermezzo jeszcze się nie uruchomiło" = "Intermezzo jeszcze się nie uruchomiło";
@@ -569,7 +569,6 @@
 "Mac nie zaśnie" = "Mac nie zaśnie";
 "Maksymalnie %lld nit" = "Maksymalnie %lld nit";
 "Mapa jest niedostępna, ale współrzędne możesz wpisać ręcznie." = "Mapa jest niedostępna, ale współrzędne możesz wpisać ręcznie.";
-"Masz najnowszą wersję (%@)" = "Masz najnowszą wersję (%@)";
 "Match the break to the session you just finished" = "Dopasuj przerwę do właśnie zakończonej sesji";
 "Mean disruptions" = "Średnia zakłóceń";
 "Mean disruptions per pomodoro: %@ %@, %@ %@ (difference %@)" = "Średnia liczba zakłóceń na pomodoro: %@ %@, %@ %@ (różnica %@)";
@@ -681,7 +680,6 @@
 "Nie teraz" = "Nie teraz";
 "Nie udało się odczytać propozycji. Spróbuj opisać to inaczej." = "Nie udało się odczytać propozycji. Spróbuj opisać to inaczej.";
 "Nie udało się odczytać skryptu." = "Nie udało się odczytać skryptu.";
-"Nie udało się sprawdzić: %@" = "Nie udało się sprawdzić: %@";
 "Nie udało się zapisać pliku testowego." = "Nie udało się zapisać pliku testowego.";
 "Nie widać jeszcze innych Maców w tym folderze." = "Nie widać jeszcze innych Maców w tym folderze.";
 "Nie wiem" = "Nie wiem";
@@ -706,6 +704,7 @@
 "Not run: the selected sensor is missing or invalid, or one is already running." = "Nie uruchomiono: wybrany czujnik nie istnieje lub jest nieprawidłowy albo inny czujnik już działa.";
 "Notatka (np. awaria linii 3)" = "Notatka (np. awaria linii 3)";
 "Notifications" = "Powiadomienia";
+"Nowe wersje" = "Nowe wersje";
 "Nowy monitor od razu dostaje ogólną krzywą. Takie same monitory mają wspólne ustawienia. Ustawienia są pamiętane tylko na tym Macu i wracają, gdy monitor zostanie podłączony ponownie." = "Nowy monitor od razu dostaje ogólną krzywą. Takie same monitory mają wspólne ustawienia. Ustawienia są pamiętane tylko na tym Macu i wracają, gdy monitor zostanie podłączony ponownie.";
 "Nowy skrypt…" = "Nowy skrypt…";
 "O aplikacji" = "O aplikacji";
@@ -778,7 +777,7 @@
 "Otwórz" = "Otwórz";
 "Otwórz klatkę piersiową" = "Otwórz klatkę piersiową";
 "Otwórz logi…" = "Otwórz logi…";
-"Otwórz stronę wydania" = "Otwórz stronę wydania";
+"Otwórz stronę wydań" = "Otwórz stronę wydań";
 "Otwórz ustawienia prywatności" = "Otwórz ustawienia prywatności";
 "Otwórz – zaciśnij" = "Otwórz – zaciśnij";
 "Otwórz: %@" = "Otwórz: %@";
@@ -846,6 +845,7 @@
 "Pokaż licznik także na ekranie z notchem" = "Pokaż licznik także na ekranie z notchem";
 "Pokaż plik dziennika" = "Pokaż plik dziennika";
 "Pokaż przykład" = "Pokaż przykład";
+"Pokaż szczegóły" = "Pokaż szczegóły";
 "Pokaż ustawienia" = "Pokaż ustawienia";
 "Pokaż w Finderze" = "Pokaż w Finderze";
 "Polski" = "Polski";
@@ -859,7 +859,6 @@
 "Pomiń" = "Pomiń";
 "Pomiń najbliższą" = "Pomiń najbliższą";
 "Pomiń przerwę" = "Pomiń przerwę";
-"Pomiń tę wersję" = "Pomiń tę wersję";
 "Pomodoro Technique" = "Technika Pomodoro";
 "Pomodoro i projekty" = "Pomodoro i projekty";
 "Pomodoro mode is off, so the experiment is paused. Your settings stay at the last rhythm until you stop it." = "Tryb Pomodoro jest wyłączony, więc eksperyment jest wstrzymany. Ustawienia zostają przy ostatnim rytmie, dopóki go nie zatrzymasz.";
@@ -1137,8 +1136,7 @@
 "Spotkanie w przeglądarce (Meet / Teams / Whereby)" = "Spotkanie w przeglądarce (Meet / Teams / Whereby)";
 "Spotkanie, film, prezentacja?" = "Spotkanie, film, prezentacja?";
 "Sprawdza, czy któryś klient wideokonferencji ma otwarte aktywne okno. Nie pomija przerw tylko dlatego, że aplikacja działa w tle." = "Sprawdza, czy któryś klient wideokonferencji ma otwarte aktywne okno. Nie pomija przerw tylko dlatego, że aplikacja działa w tle.";
-"Sprawdzaj raz na dobę, czy jest nowa wersja" = "Sprawdzaj raz na dobę, czy jest nowa wersja";
-"Sprawdzam…" = "Sprawdzam…";
+"Sprawdzaj codziennie i pytaj" = "Sprawdzaj codziennie i pytaj";
 "Sprawdź" = "Sprawdź";
 "Sprawdź ponownie" = "Sprawdź ponownie";
 "Sprawdź połączenie" = "Sprawdź połączenie";
@@ -1203,6 +1201,7 @@
 "Słońce" = "Słońce";
 "TIME FOR A BREAK" = "CZAS NA PRZERWĘ";
 "Ta karta / stacja jest tylko w pracy" = "Ta karta / stacja jest tylko w pracy";
+"Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań." = "Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.";
 "Tabela dni" = "Tabela dni";
 "Tak działa aplikacja od początku: odroczenia +1 i +5 min bez limitu, Skip wymaga przytrzymania, Esc kończy przerwę." = "Tak działa aplikacja od początku: odroczenia +1 i +5 min bez limitu, „Pomiń” wymaga przytrzymania, Esc kończy przerwę.";
 "Tak samo jak wyżej" = "Tak samo jak wyżej";
@@ -1286,6 +1285,7 @@
 "Tylko Mac (ekran może zgasnąć)" = "Tylko Mac (ekran może zgasnąć)";
 "Tylko gdy ekran nie jest zablokowany" = "Tylko gdy ekran nie jest zablokowany";
 "Tylko gdy macOS schowa ikonę (auto)" = "Tylko gdy macOS schowa ikonę (auto)";
+"Tylko gdy sprawdzę sam" = "Tylko gdy sprawdzę sam";
 "Tylko jako zajęty" = "Tylko jako zajęty";
 "Tylko poza strefą pracy" = "Tylko poza strefą pracy";
 "Tylko przypominaj, bez przerwy na ekranie" = "Tylko przypominaj, bez przerwy na ekranie";
@@ -1612,7 +1612,6 @@
 "Znajdź za oknem trzy obiekty: bliski, średni i daleki. Patrz na każdy po 7 sekund, bez mrużenia oczu." = "Znajdź za oknem trzy obiekty: bliski, średni i daleki. Patrz na każdy po 7 sekund, bez mrużenia oczu.";
 "Znaleziono drugą kopię Intermezzo" = "Znaleziono drugą kopię Intermezzo";
 "Znaleziono: %@" = "Znaleziono: %@";
-"Zobacz" = "Zobacz";
 "Zostaję 15 minut" = "Jeszcze 15 minut";
 "Zostaw tylko jedną (sprawdź też Kosz)." = "Zostaw tylko jedną (sprawdź też Kosz).";
 "Zresetuj cykl" = "Zresetuj cykl";
@@ -1708,7 +1707,6 @@
 "nie podczas spotkania" = "nie podczas spotkania";
 "nie wstrzymano" = "nie wstrzymano";
 "nie zainstalowany" = "nie zainstalowany";
-"nieoczekiwana odpowiedź GitHub" = "nieoczekiwana odpowiedź GitHub";
 "nieznana (wpisz współrzędne)" = "nieznana (wpisz współrzędne)";
 "nieznane ustawienie" = "nieznane ustawienie";
 "no VPN connection detected" = "nie wykryto połączenia VPN";
