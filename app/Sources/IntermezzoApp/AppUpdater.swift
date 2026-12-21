@@ -9,7 +9,7 @@ private enum LegacyUpdateKeys {
     static let all = [enabled, "updateLastCheck", "updateSkippedVersion", "updateNotifiedVersion"]
 }
 
-/// Updates through Sparkle: the appcast of the newest GitHub release, an EdDSA signature on the feed and on the zip,
+/// Updates through Sparkle: the appcast of the newest GitHub release, an EdDSA signature on the feed and on the disk image,
 /// and Apple's notarisation on the app inside. Off by default (Info.plist `SUEnableAutomaticChecks` = false);
 /// "Check now" works in every mode.
 @MainActor

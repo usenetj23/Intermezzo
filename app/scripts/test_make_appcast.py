@@ -11,7 +11,8 @@ WHEN = datetime.datetime(2026, 12, 21, 9, 30, tzinfo=datetime.timezone.utc)
 
 
 def feed(notes="## Fixes\n- one"):
-    text = make_appcast.build_appcast("1.46.0", "270", "14.0", "c2lnbmF0dXJl", "1234", notes, WHEN)
+    text = make_appcast.build_appcast("1.46.0", "270", "14.0", "c2lnbmF0dXJl", "1234", notes, WHEN,
+                                      "Intermezzo-1.46.0.dmg")
     return ET.fromstring(text.encode())
 
 
@@ -26,7 +27,7 @@ class BuildAppcastTests(unittest.TestCase):
     def test_enclosure_points_at_the_release_asset(self):
         enclosure = feed().find("channel/item/enclosure")
         self.assertEqual(enclosure.get("url"),
-                         "https://github.com/usenetj23/Intermezzo/releases/download/1.46.0/Intermezzo-1.46.0.zip")
+                         "https://github.com/usenetj23/Intermezzo/releases/download/1.46.0/Intermezzo-1.46.0.dmg")
         self.assertEqual(enclosure.get(f"{SPARKLE}edSignature"), "c2lnbmF0dXJl")
         self.assertEqual(enclosure.get("length"), "1234")
 
@@ -43,6 +44,12 @@ class BuildAppcastTests(unittest.TestCase):
             archive.writestr(make_appcast.APP_PLIST, plistlib.dumps(info))
         buffer.seek(0)
         self.assertEqual(make_appcast.read_bundle(buffer), ("1.46.0", "270", "14.0"))
+
+    def test_the_archive_name_must_match_the_version_inside(self):
+        self.assertIsNone(make_appcast.name_problem("dist/Intermezzo-1.46.0.dmg", "1.46.0"))
+        self.assertIsNone(make_appcast.name_problem("Intermezzo-1.46.0.zip", "1.46.0"))
+        self.assertIn("expected", make_appcast.name_problem("Intermezzo-1.45.2.dmg", "1.46.0"))
+        self.assertIn("dmg or zip", make_appcast.name_problem("Intermezzo-1.46.0.pkg", "1.46.0"))
 
     def test_signature_is_parsed_from_sign_update_output(self):
         out = 'sparkle:edSignature="abc+/=" length="42"\n'
