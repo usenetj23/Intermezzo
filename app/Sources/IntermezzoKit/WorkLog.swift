@@ -170,8 +170,9 @@ public enum WorkLog {
         return out
     }
 
-    /// The contracted hours that fall on the calendar day `day`. A night shift (22:00–06:00) puts its evening on the day it
-    /// starts and its early hours on the next day, which follow the working-day switch of the evening before.
+    /// The contracted hours that fall on the calendar day `day`, sorted and without overlaps. A night shift (22:00–06:00) puts
+    /// its evening on the day it starts and its early hours on the next day, which follow the working-day switch of the
+    /// evening before. A day shift that starts before last night's ends joins it, so no minute counts twice.
     static func contractedRanges(on day: Date, schedule: WorkSchedule, calendar: Calendar) -> [(start: Date, end: Date)] {
         let dayEnd = calendar.date(byAdding: .day, value: 1, to: day)!
         // Through the calendar, so a DST change day keeps 6:30 at 6:30.
@@ -186,7 +187,13 @@ public enum WorkLog {
         if let today = schedule.window(for: day, calendar: calendar), !today.isEmpty {
             ranges.append((at(today.start), today.isOvernight ? dayEnd : at(today.end)))
         }
-        return ranges
+        return ranges.sorted { $0.start < $1.start }.reduce(into: []) { merged, range in
+            if let last = merged.last, range.start <= last.end {
+                merged[merged.count - 1].end = max(last.end, range.end)
+            } else {
+                merged.append(range)
+            }
+        }
     }
 
     /// When the shift that `now` is in, or today's still to come, ends; nil when today has no more working time.
@@ -206,6 +213,8 @@ public enum WorkLog {
                                      calendar: Calendar) -> WorkDaySummary {
         let window = schedule.window(for: day, calendar: calendar)
         let ranges = contractedRanges(on: day, schedule: schedule, calendar: calendar)
+        // A day off whose early hours end last night's shift is still shown as a working day.
+        let isWorkday = window != nil || !ranges.isEmpty
         func inHours(_ list: [WorkInterval]) -> TimeInterval {
             ranges.reduce(0) { sum, range in
                 sum + list.reduce(0) { $0 + max(0, min($1.end, range.end).timeIntervalSince(max($1.start, range.start))) }
@@ -213,7 +222,7 @@ public enum WorkLog {
         }
         func length(_ list: [WorkInterval]) -> TimeInterval { list.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) } }
         let remote = parts.filter { $0.place == .remote }
-        return WorkDaySummary(day: day, isWorkday: window != nil,
+        return WorkDaySummary(day: day, isWorkday: isWorkday,
                               first: parts.map(\.start).min() ?? day, last: parts.map(\.end).max() ?? day,
                               worked: length(parts), remote: length(remote),
                               inHours: inHours(parts), remoteInHours: inHours(remote),
