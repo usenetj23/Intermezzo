@@ -17,7 +17,9 @@ final class ClockOutController {
         if window == nil { buildWindow() }
         (window?.contentView?.viewWithTag(2) as? NSTextField)?.stringValue = title
         (window?.contentView?.viewWithTag(3) as? NSTextField)?.stringValue = message
-        guard let screen = NSScreen.main else { return }
+        // Called every tick while the evening lasts: placed once, then left where it is (no jumping between
+        // screens, no coming to the front over everything each second).
+        guard window?.isVisible != true, let screen = NSScreen.main else { return }
         let f = window!.frame
         let origin = NSPoint(x: screen.frame.midX - f.width / 2,
                              y: screen.frame.midY - f.height / 2)

@@ -202,10 +202,25 @@ final class PomodoroController: ObservableObject {
     func forecast(now: Date = Date()) -> PomodoroForecast.Result? {
         let remaining = remainingPomodoros
         guard remaining > 0 else { return nil }
+        // Called from the view body, which redraws every 15 s while a pomodoro runs: the calendar is asked at most
+        // once a minute for the same plan.
+        let key = "\(remaining)|\(completedToday(now: now))|\(Int(now.timeIntervalSince1970 / 60))"
+        if let cached = forecastCache, cached.key == key { return cached.result }
+        let result = computeForecast(remaining: remaining, now: now)
+        forecastCache = (key, result)
+        return result
+    }
+
+    private var forecastCache: (key: String, result: PomodoroForecast.Result?)?
+
+    private func computeForecast(remaining: Int, now: Date) -> PomodoroForecast.Result? {
         let d = defaults
-        let endMinutes = d.object(forKey: "workEndMinutes") == nil ? 18 * 60 : d.integer(forKey: "workEndMinutes")
+        // Today's own hours (per-day hours, days off, a night shift ending tomorrow), as the work log reads them.
+        guard let window = WorkLogController.schedule().window(for: now, calendar: calendar), window.start != window.end else { return nil }
         let dayStart = calendar.startOfDay(for: now)
-        guard let end = calendar.date(byAdding: .minute, value: endMinutes, to: dayStart) else { return nil }
+        let endDay = window.end < window.start ? calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart : dayStart
+        guard let end = calendar.date(bySettingHour: window.end / 60, minute: window.end % 60, second: 0, of: endDay),
+              end > now else { return nil }
         let cycle = PomodoroForecast.Cycle(
             workMinutes: max(1, d.integer(forKey: PomodoroKeys.cycleMinutes)),
             shortBreakMinutes: max(1, d.integer(forKey: PomodoroKeys.shortBreakSeconds) / 60),

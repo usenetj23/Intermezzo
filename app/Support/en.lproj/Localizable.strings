@@ -504,6 +504,7 @@
 "Koniec dnia" = "End of day";
 "Koniec jest początkiem trwającego odcinka i nie można go zmienić." = "This end is the start of the live interval and cannot be changed.";
 "Koniec musi być po początku." = "The end must come after the start.";
+"Koniec następnego dnia (zmiana przez północ)." = "End on the next day (a shift past midnight).";
 "Koniec trwającej przerwy" = "End of the current break";
 "Koniec zablokowany: odcinek łączy się z trwającym." = "End locked: the interval joins the live one.";
 "Kontrast i rozmiar czcionki" = "Contrast and font size";

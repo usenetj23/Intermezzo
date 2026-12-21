@@ -123,9 +123,10 @@ final class RelaxationAudioController {
 
     func startDuringBreak(kind: BreakKind) {
         let d = UserDefaults.standard
+        // A track auditioned in Settings stops at the break either way (MediaPauser skips our own sound).
+        AudioPreview.shared.stop()
         guard d.integer(forKey: RelaxationAudioKeys.enabled) != 0 else { return }
         stop()
-        AudioPreview.shared.stop()
         let volume = Float(min(1.0, max(0.02, d.double(forKey: RelaxationAudioKeys.volume))))
         if let path = RelaxationAudio.resolve(RelaxationAudioKeys.storedPath(for: kind)),
            let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: path)) {

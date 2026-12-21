@@ -274,6 +274,8 @@ STRINGS = {
     "Usuń odcinek": "Usuń odcinek",
     "Notatka (np. awaria linii 3)": "Notatka (np. awaria linii 3)",
     "Koniec musi być po początku.": "Koniec musi być po początku.",
+    "Koniec następnego dnia (zmiana przez północ).":
+        "Koniec następnego dnia (zmiana przez północ).",
     "korekta ręczna": "korekta ręczna",
     "Brak aktywnego połączenia przewodowego.": "Brak aktywnego połączenia przewodowego.",
     "Stały adres bez DHCP: rozpoznanie tylko po routerze i masce, wiele sieci może wyglądać tak samo.":
