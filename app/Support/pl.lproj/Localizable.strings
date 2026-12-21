@@ -1384,6 +1384,7 @@
 "When timer resumes" = "Gdy timer zostanie wznowiony";
 "When you go idle" = "Gdy przestaniesz pracować (bezczynność)";
 "When you return" = "Gdy wrócisz do komputera";
+"Wi-Fi" = "Wi-Fi";
 "Wi-Fi: %@" = "Wi-Fi: %@";
 "Wi-Fi: active only while connected to a network from the list" = "Wi-Fi: aktywne tylko przy połączeniu z siecią z listy";
 "Wiadomości" = "Wiadomości";
@@ -1754,7 +1755,6 @@
 "timer wstrzymany przyciskiem lub skrótem" = "timer wstrzymany przyciskiem lub skrótem";
 "today" = "dziś";
 "trwa" = "trwa";
-"trwa pasujące wydarzenie" = "trwa pasujące wydarzenie";
 "trwa przerwa" = "trwa przerwa";
 "trwa sesja skupienia" = "trwa sesja skupienia";
 "trwa ≥ %lld s" = "trwa ≥ %lld s";
