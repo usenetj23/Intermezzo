@@ -47,6 +47,8 @@ struct GeneralPane: View {
     @AppStorage(AIKeys.enabled) private var aiEnabled = false
     @State private var showAssistant = false
     @State private var undoCount = SettingsHistory.count(in: .standard)
+    /// What macOS says, not what was last asked for: the person can switch it off in System Settings.
+    @State private var loginItem = SMAppService.mainApp.status
     @AppStorage(Keys.menuBarCountdown) private var menuBarCountdown = true
     @AppStorage(Keys.menuBarCountdownNotch) private var menuBarCountdownNotch = false
     @AppStorage(Keys.menuBarColoredIcon) private var menuBarColoredIcon = false
@@ -78,16 +80,15 @@ struct GeneralPane: View {
             }
             Section("Run Intermezzo") {
                 Toggle("Launch when Mac starts", isOn: Binding(
-                    get: { autostart },
-                    set: { newValue in
-                        autostart = newValue
-                        if #available(macOS 13, *) {
-                            do {
-                                if newValue { try SMAppService.mainApp.register() }
-                                else { try SMAppService.mainApp.unregister() }
-                            } catch { NSSound.beep() }
-                        }
-                    })).settingsAnchor("general-launch-when-mac-starts")
+                    get: { loginItem == .enabled },
+                    set: { setLoginItem($0) })).settingsAnchor("general-launch-when-mac-starts")
+                if loginItem == .requiresApproval {
+                    HStack {
+                        Text("macOS czeka na Twoją zgodę w Ustawieniach systemowych › Ogólne › Rzeczy otwierane podczas logowania.")
+                            .settingsNote().settingsAnchor("general-macos-czeka-na-twoja-zgode-w-ustawie")
+                        Button("Otwórz") { SMAppService.openSystemSettingsLoginItems() }.settingsAnchor("general-otworz")
+                    }
+                }
                 Toggle("Start timer automatically on app launch", isOn: $autoStartTimer).settingsAnchor("general-start-timer-automatically-on-app-lau")
                 Toggle("Show countdown text in menu bar", isOn: $menuBarCountdown).settingsAnchor("general-show-countdown-text-in-menu-bar")
                 Toggle("Pokaż licznik także na ekranie z notchem", isOn: $menuBarCountdownNotch).settingsAnchor("general-pokaz-licznik-takze-na-ekranie-z-not")
@@ -102,8 +103,7 @@ struct GeneralPane: View {
                 Toggle("Detect inactivity", isOn: $idleDetection).settingsAnchor("general-detect-inactivity")
                 if idleDetection {
                     Group {
-                        Stepper("Pause timer after \(idleThresholdSeconds / 60) min",
-                              value: $idleThresholdSeconds, in: 1...60, step: 60)
+                        IdleThresholdStepper(seconds: $idleThresholdSeconds)
                         Toggle("Zalicz nieobecność jako przerwę (krótką albo długą)", isOn: $awayCreditsBreak).settingsAnchor("general-zalicz-nieobecnosc-jako-przerwe-krot")
                         Text("Gdy czas bez ruchu myszą i klawiaturą jest co najmniej tak długi jak następna zaplanowana przerwa, timer zaczyna od nowa tak, jakby przerwa się odbyła. Jeśli następna miała być krótka, a nieobecność trwała tyle co długa przerwa albo dłużej, liczy się jako długa. Krótsze nieobecności nadal obsługuje ustawienie poniżej.")
                             .settingsNote().settingsAnchor("general-gdy-czas-bez-ruchu-mysza-i-klawiatur")
@@ -144,6 +144,13 @@ struct GeneralPane: View {
                 }
                 LabeledContent("Work ends at") {
                     TimeInput(minutes: $workEndMinutes)
+                }
+                if workEndMinutes == workStartMinutes {
+                    Text("Początek i koniec są o tej samej porze: przy włączonych godzinach pracy przerwy nie działają.")
+                        .settingsNote().settingsAnchor("general-poczatek-i-koniec-sa-o-tej-samej-por").foregroundStyle(.orange)
+                } else if workEndMinutes < workStartMinutes {
+                    Text("Zmiana nocna: praca kończy się następnego dnia.")
+                        .settingsNote().settingsAnchor("general-zmiana-nocna-praca-konczy-sie-nastep")
                 }
                 Text("Przerwy działają w godzinach pracy LUB gdy Mac jest w strefie pracy (wydarzenie w kalendarzu, VPN, Wi-Fi, miejsce albo LAN i karta z Rejestru pracy): nadgodziny, awaria, dzień wolny. Timer stoi dopiero wtedy, gdy nie zachodzi żadne z dwóch.")
                     .settingsNote().settingsAnchor("general-przerwy-dzialaja-w-godzinach-pracy-l")
@@ -339,7 +346,22 @@ struct GeneralPane: View {
         .formStyle(.grouped)
         .scrollsToSettingsAnchor()
         .sheet(isPresented: $showAssistant, onDismiss: { undoCount = SettingsHistory.count(in: .standard) }) { SettingsAssistantSheet() }
-        .onAppear { undoCount = SettingsHistory.count(in: .standard) }
+        .onAppear {
+            undoCount = SettingsHistory.count(in: .standard)
+            loginItem = SMAppService.mainApp.status
+        }
+    }
+
+    private func setLoginItem(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            autostart = on
+        } catch {
+            NSLog("Intermezzo: login item \(on ? "register" : "unregister") failed: \(error)")
+            NSSound.beep()
+        }
+        // On failure the switch shows the real state again; approval may still be pending.
+        loginItem = SMAppService.mainApp.status
     }
 }
 

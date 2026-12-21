@@ -689,7 +689,6 @@
 "Nie zarządzaj tym monitorem (np. telewizorem)" = "Nie zarządzaj tym monitorem (np. telewizorem)";
 "Nie zmieniaj barw w aplikacjach pełnoekranowych" = "Nie zmieniaj barw w aplikacjach pełnoekranowych";
 "Nie zmieniaj jasności" = "Nie zmieniaj jasności";
-"Nieaktywność liczy się od: %lld min" = "Nieaktywność liczy się od: %lld min";
 "Niebieskie światło i koniec dnia" = "Niebieskie światło i koniec dnia";
 "Niebieskie światło: mit czy fakt?" = "Niebieskie światło: mit czy fakt?";
 "Nieoczekiwana odpowiedź modelu (%@)." = "Nieoczekiwana odpowiedź modelu (%@).";
@@ -775,6 +774,7 @@
 "Other" = "Ktoś mi przerwał";
 "Otwiera Ustawienia; panel jest opcjonalny, np. workLog, sync, gallery, appearance" = "Otwiera Ustawienia; panel jest opcjonalny, np. workLog, sync, gallery, appearance";
 "Otwiera panel z paska menu" = "Otwiera panel z paska menu";
+"Otwórz" = "Otwórz";
 "Otwórz klatkę piersiową" = "Otwórz klatkę piersiową";
 "Otwórz logi…" = "Otwórz logi…";
 "Otwórz stronę wydania" = "Otwórz stronę wydania";
@@ -821,6 +821,7 @@
 "Pobieram…" = "Pobieram…";
 "Pobierz stan Intermezzo" = "Pobierz stan Intermezzo";
 "Pochmurne popołudnie ściemnia się wcześniej. Korzysta z tej samej anonimowej pogody co ekran przerwy (Open-Meteo), bez dodatkowych danych." = "Pochmurne popołudnie ściemnia się wcześniej. Korzysta z tej samej anonimowej pogody co ekran przerwy (Open-Meteo), bez dodatkowych danych.";
+"Początek i koniec są o tej samej porze: przy włączonych godzinach pracy przerwy nie działają." = "Początek i koniec są o tej samej porze: przy włączonych godzinach pracy przerwy nie działają.";
 "Początek następnej przerwy" = "Początek następnej przerwy";
 "Podaj nazwę modelu." = "Podaj nazwę modelu.";
 "Podejdź do okna i patrz na najdalszy punkt (min. 6 m) przez 20 sekund. Rozluźnij brwi i szczękę." = "Podejdź do okna i patrz na najdalszy punkt (min. 6 m) przez 20 sekund. Rozluźnij brwi i szczękę.";
@@ -1542,7 +1543,7 @@
 "Zaawansowane" = "Zaawansowane";
 "Zabarwienie szkła" = "Zabarwienie szkła";
 "Zabezpieczenia" = "Zabezpieczenia";
-"Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa trzyma Maca zawsze." = "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa trzyma Maca zawsze.";
+"Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa nie podlega im, ale trzyma Maca tylko wtedy, gdy w Zaawansowanych jest włączone „Nie pozwól uśpić Maca podczas przerwy”." = "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa nie podlega im, ale trzyma Maca tylko wtedy, gdy w Zaawansowanych jest włączone „Nie pozwól uśpić Maca podczas przerwy”.";
 "Zachód słońca" = "Zachód słońca";
 "Zaciśnij pięści na 3 sekundy, potem rozsuń palce szeroko na 3 sekundy. Powtórz 10 razy. Strząśnij dłonie." = "Zaciśnij pięści na 3 sekundy, potem rozsuń palce szeroko na 3 sekundy. Powtórz 10 razy. Strząśnij dłonie.";
 "Zaciśnięte szczęki i uniesione ramiona to najczęstsze 'niewidoczne' napięcia pracy przy biurku." = "Zaciśnięte szczęki i uniesione ramiona to najczęstsze „niewidoczne” napięcia pracy przy biurku.";
@@ -1602,6 +1603,7 @@
 "Zielona: timer działa. Niebieska: trwa przerwa. Pomarańczowa: wstrzymany przez spotkanie, wideo, Focus, regułę lub brak aktywności. Fioletowa: poza godzinami i strefą pracy albo urlop. Szara: wstrzymany ręcznie." = "Zielona: timer działa. Niebieska: trwa przerwa. Pomarańczowa: wstrzymany przez spotkanie, wideo, Skupienie, regułę lub brak aktywności. Fioletowa: poza godzinami i strefą pracy albo urlop. Szara: wstrzymany ręcznie.";
 "Zimne (ok. 5500 K)" = "Zimne (ok. 5500 K)";
 "Zmiana działa po ponownym uruchomieniu. / Applies after a restart." = "Zmiana działa po ponownym uruchomieniu. / Applies after a restart.";
+"Zmiana nocna: praca kończy się następnego dnia." = "Zmiana nocna: praca kończy się następnego dnia.";
 "Zmiany zostały zastosowane. Możesz je cofnąć przyciskiem poniżej." = "Zmiany zostały zastosowane. Możesz je cofnąć przyciskiem poniżej.";
 "Zmieniaj pozycję, nie szukaj idealnej" = "Zmieniaj pozycję, nie szukaj idealnej";
 "Zmień pozycję. Najlepsza postawa to ta następna." = "Zmień pozycję. Najlepsza postawa to ta następna.";
@@ -1688,6 +1690,7 @@
 "krótka" = "krótka";
 "krótka przerwa byłaby dłuższa niż długa" = "krótka przerwa byłaby dłuższa niż długa";
 "ktoś ogląda Twój ekran (usługa macOS działa tylko podczas połączenia)" = "ktoś ogląda Twój ekran (usługa macOS działa tylko podczas połączenia)";
+"macOS czeka na Twoją zgodę w Ustawieniach systemowych › Ogólne › Rzeczy otwierane podczas logowania." = "macOS czeka na Twoją zgodę w Ustawieniach systemowych › Ogólne › Rzeczy otwierane podczas logowania.";
 "macOS forgets what you allowed for Intermezzo (input monitoring, screen recording, accessibility, automation, calendar). Until you allow them again, natural-break detection, effects and script rules work in a reduced way." = "macOS zapomni, na co pozwolono Intermezzo (monitorowanie wprowadzania, nagrywanie ekranu, dostępność, automatyzacja, kalendarz). Dopóki nie zezwolisz ponownie, wykrywanie naturalnych przerw, efekty i reguły skryptów działają w ograniczonym zakresie.";
 "macOS podaje nazwy sieci Wi-Fi tylko aplikacjom z dostępem do lokalizacji." = "macOS podaje nazwy sieci Wi-Fi tylko aplikacjom z dostępem do lokalizacji.";
 "macOS reads the Wi-Fi name only with Location access" = "macOS podaje nazwę sieci Wi-Fi tylko z dostępem do lokalizacji";
@@ -1719,7 +1722,7 @@
 "ogólna krzywa" = "ogólna krzywa";
 "ostatnie %lld z %lld" = "ostatnie %lld z %lld";
 "pasuje: %@" = "pasuje: %@";
-"początek pracy nie byłby przed jej końcem" = "początek pracy nie byłby przed jej końcem";
+"początek i koniec pracy byłyby o tej samej porze" = "początek i koniec pracy byłyby o tej samej porze";
 "pominięta" = "pominięta";
 "pominięta przed startem" = "pominięta przed startem";
 "pominięta przez regułę" = "pominięta przez regułę";

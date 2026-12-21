@@ -200,7 +200,6 @@ STRINGS = {
     "Brak": "None",
     "Event Source (odpytywanie)": "Event Source (polling)",
     "Event Monitor (tap zdarzeń)": "Event Monitor (event tap)",
-    "Nieaktywność liczy się od: %lld min": "Inactivity counts from: %lld min",
     "Ukryj przyciski (pokusa do pomijania)": "Hide buttons (temptation to skip)",
     "Pauza": "Pause",
     "Zrób przerwę teraz": "Take a break now",

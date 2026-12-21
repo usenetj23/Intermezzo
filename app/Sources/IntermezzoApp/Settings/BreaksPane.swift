@@ -51,7 +51,7 @@ struct BreaksPane: View {
             Section("Focus Duration") {
                 Slider(value: Binding(get: { Double(cycleMinutes) },
                                       set: { cycleMinutes = Int($0) }),
-                       in: 10...90, step: 5)
+                       in: 5...180, step: 5)   // the settings catalog's range: a value set elsewhere is never pinned
                 Text("Break reminder every \(cycleMinutes) min")
                     .foregroundStyle(.secondary)
             }

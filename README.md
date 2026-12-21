@@ -48,7 +48,7 @@ Short and long breaks, or Pomodoro. Choose how strict it is: postpone a few time
 
 ## Knows when not to interrupt
 
-It waits while you are away, in a video call (Zoom, Teams, Webex, Meet, Skype) or watching a video. Set working hours per weekday, holidays and time off, or a work zone: breaks then run only while a calendar event, a VPN, a Wi-Fi or wired network or a saved place says you are at work.
+It waits while you are away, in a video call (Zoom, Teams, Webex, Meet, Skype) or watching a video. Set working hours per weekday (a night shift such as 22:00–06:00 works too), holidays and time off, or a work zone: breaks then run only while a calendar event, a VPN, a Wi-Fi or wired network or a saved place says you are at work.
 
 <p align="center">
   <img src="docs/screenshots/settings-script-gallery.png" alt="Script gallery: ready-made rules for video calls, games, presentations and more" width="760">

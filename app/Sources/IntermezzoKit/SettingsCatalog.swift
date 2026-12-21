@@ -88,7 +88,7 @@ public enum SettingsCatalog {
         entry("videoDetection", .flag, "detection", "Nie przerywaj podczas oglądania wideo", "Do not interrupt while watching video", .flag(true)),
         entry("focusDetection", .flag, "detection", "Uwzględniaj tryb Skupienia macOS", "Respect the macOS Focus mode", .flag(false)),
         entry("idleDetection", .flag, "detection", "Wstrzymaj odliczanie, gdy nie ma aktywności", "Pause the timer when you are away", .flag(true)),
-        entry("idleThresholdSeconds", .number(range: 60...900, step: 30), "detection",
+        entry("idleThresholdSeconds", .number(range: 60...900, step: 60), "detection",
               "Po ilu sekundach bezczynności uznać, że odszedłeś", "Seconds of inactivity before you count as away", .number(60)),
         entry("cursorCountdown", .flag, "reminders", "Odliczanie przy kursorze przed przerwą", "Countdown next to the cursor before a break", .flag(true)),
         entry("breakLeadPopup", .number(range: 10...300, step: 5), "reminders",
@@ -223,8 +223,10 @@ public enum SettingsAssistant {
         let rules: [(keys: [String], violated: Bool, reason: String)] = [
             (["shortBreakSeconds", "longBreakSeconds"], (number("shortBreakSeconds") ?? 0) > (number("longBreakSeconds") ?? Int.max),
              kitL("krótka przerwa byłaby dłuższa niż długa")),
-            (["workStartMinutes", "workEndMinutes"], (number("workStartMinutes") ?? 0) >= (number("workEndMinutes") ?? Int.max),
-             kitL("początek pracy nie byłby przed jej końcem")),
+            // An end before the start is a night shift (22:00–06:00); only the same minute leaves no working time.
+            (["workStartMinutes", "workEndMinutes"], number("workStartMinutes") != nil
+                && number("workStartMinutes") == number("workEndMinutes"),
+             kitL("początek i koniec pracy byłyby o tej samej porze")),
             (["workDaysMask", "enforceWorkingHours"], number("workDaysMask") == 0 && flag("enforceWorkingHours"),
              kitL("godziny pracy bez żadnego dnia pracy wyłączyłyby przerwy")),
         ]

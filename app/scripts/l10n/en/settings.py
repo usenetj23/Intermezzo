@@ -153,4 +153,12 @@ STRINGS = {
         "Add another folder…",
     "Kopia trafia do każdego zaznaczonego folderu; przy odczycie liczy się najnowszy plik każdego Maca.":
         "The backup goes to every selected folder; when reading, the newest file of each Mac counts.",
+    "Otwórz":
+        "Open",
+    "Początek i koniec są o tej samej porze: przy włączonych godzinach pracy przerwy nie działają.":
+        "The start and the end are at the same time: with working hours on, breaks do not run.",
+    "Zmiana nocna: praca kończy się następnego dnia.":
+        "Night shift: work ends the next day.",
+    "macOS czeka na Twoją zgodę w Ustawieniach systemowych › Ogólne › Rzeczy otwierane podczas logowania.":
+        "macOS is waiting for your approval in System Settings › General › Login Items.",
 }

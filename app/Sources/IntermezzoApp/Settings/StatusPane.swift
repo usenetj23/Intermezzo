@@ -13,6 +13,9 @@ struct StatusPane: View {
     /// (trend chart included) every second. The live rows below observe it themselves.
     private let coordinator: BreakCoordinator
     @ObservedObject private var health = MenuBarHealth.shared
+    @AppStorage(Keys.hidePause) private var hidePause = false
+    @AppStorage(Keys.hideMakeDue) private var hideMakeDue = false
+    @AppStorage(Keys.hideReset) private var hideReset = false
     @State private var trend: [BreakMarker] = []
     private let trendRefresh = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
@@ -51,17 +54,25 @@ struct StatusPane: View {
                     .settingsNote().settingsAnchor("status-orientacyjny-prog-ryzyka-ok-4-h-dzie")
             }
             Section("Akcje") {
+                // Advanced › "Ukryj przyciski" hides them here too, not only in the menu bar panel.
                 HStack(spacing: 10) {
-                    Button("Pauza teraz") { coordinator.takeShortNow(source: "status-pane") }.settingsAnchor("status-pauza-teraz")
+                    if !hideMakeDue {
+                        Button("Pauza teraz") { coordinator.takeShortNow(source: "status-pane") }.settingsAnchor("status-pauza-teraz")
+                    }
                     Button("Długa pauza") { coordinator.takeLongNow(source: "status-pane") }.settingsAnchor("status-dluga-pauza")
                     StatusSnoozeButtons(coordinator: coordinator)
                     Button("Pomiń najbliższą") { coordinator.handleSkip(source: "status-pane") }.settingsAnchor("status-pomin-najblizsza")
                 }
                 HStack(spacing: 10) {
-                    Button("Wstrzymaj timer") { coordinator.pauseAll() }
-                        .settingsAnchor("pause")
+                    if !hidePause {
+                        Button("Wstrzymaj timer") { coordinator.pauseAll() }
+                            .settingsAnchor("pause")
+                    }
+                    // Always offered: a timer paused elsewhere must still be easy to start again.
                     Button("Wznów timer") { coordinator.resumeAll() }.settingsAnchor("status-wznow-timer")
-                    Button("Zresetuj cykl") { coordinator.resetAll() }.settingsAnchor("status-zresetuj-cykl")
+                    if !hideReset {
+                        Button("Zresetuj cykl") { coordinator.resetAll() }.settingsAnchor("status-zresetuj-cykl")
+                    }
                 }
             }
         }

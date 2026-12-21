@@ -61,8 +61,8 @@ STRINGS = {
         "Turn off in Low Power Mode (on battery)",
     "Wyłącz, gdy Mac się mocno nagrzeje":
         "Turn off when the Mac gets very hot",
-    "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa trzyma Maca zawsze.":
-        "The limits apply to keeping awake on request, during sessions and for chosen apps. A break always holds the Mac.",
+    "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa nie podlega im, ale trzyma Maca tylko wtedy, gdy w Zaawansowanych jest włączone „Nie pozwól uśpić Maca podczas przerwy”.":
+        "The safeguards apply to staying awake on request, during sessions and for chosen apps. A break is not subject to them, but it keeps the Mac awake only when “Don't let the Mac sleep during a break” is on in Advanced.",
     "Kto jeszcze trzyma Maca":
         "What else keeps the Mac awake",
     "Żaden inny program nie blokuje uśpienia.":

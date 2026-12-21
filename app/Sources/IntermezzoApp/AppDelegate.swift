@@ -85,10 +85,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         startLaunchGuard()
         buildPanel()
 
-        // Self-heal login item: if autostart is enabled, (re-)register at every
-        // launch so the menu bar icon always comes back after login/reboot.
+        // Self-heal login item: register again only when it is missing (an app moved or replaced). One the person
+        // switched off in System Settings (requires approval) is left as they set it.
         if UserDefaults.standard.integer(forKey: Keys.autostart) != 0,
-           #available(macOS 13, *) {
+           SMAppService.mainApp.status == .notRegistered {
             do { try SMAppService.mainApp.register() }
             catch { NSLog("Intermezzo: SMAppService register failed: \(error)") }
         }
