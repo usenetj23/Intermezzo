@@ -30,6 +30,9 @@ final class MediaPauser {
     private var pausedScripted: [String] = []
     /// The media app families we paused (see `families`), for the resume.
     private var pausedFamilies: [Int] = []
+    /// Counts breaks; an AppleScript answer that arrives for an older break is not filed under the current one.
+    private var breakGeneration = 0
+    private var breakIsLive = false
     private var pending: DispatchWorkItem?
 
     /// Apps that always produce output (equalisers, audio routers): their sound says nothing about media.
@@ -68,21 +71,35 @@ final class MediaPauser {
 
     func breakWillStart() {
         pending?.cancel()
+        breakGeneration += 1
+        breakIsLive = true
+        // Nothing from an earlier break may be resumed at the end of this one.
+        pausedByUs = false
+        pausedScripted = []
+        pausedFamilies = []
         guard enabled else { return }
         let playing = Self.playingProcesses()
         guard !playing.isEmpty else { return }
         Trace.log("media: break starts, sound from \(playing.map { "\($0.name) [\($0.bundleID)]" }.joined(separator: ", "))")
-        pausedScripted = []
+        let generation = breakGeneration
         // Music and Spotify are asked directly, only when they run and play: nothing can start or launch them.
         let scriptable = Self.scriptablePlayers.filter { player in
             playing.contains { $0.bundleID.hasPrefix(player.bundlePrefix) }
         }
         for player in scriptable {
             Self.runAppleScript(Self.script(app: player.appName, whenState: "playing", then: "pause", result: "paused")) { [weak self] out in
-                guard out.contains("paused") else { return }
+                guard out.contains("paused"), let self else { return }
+                guard generation == self.breakGeneration, self.breakIsLive else {
+                    // The answer came after the break ended (a consent prompt, a quick Esc): play again right away.
+                    Trace.log("media: \(player.appName) paused after its break ended, resuming it")
+                    if self.resumeEnabled {
+                        Self.runAppleScript(Self.script(app: player.appName, whenState: "paused", then: "play", result: "played")) { _ in }
+                    }
+                    return
+                }
                 Trace.log("media: \(player.appName) paused")
-                self?.pausedScripted.append(player.appName)
-                self?.pausedByUs = true
+                self.pausedScripted.append(player.appName)
+                self.pausedByUs = true
             }
         }
         // Everything else would need the media key or the Now Playing command, which go to whatever was Now Playing
@@ -111,6 +128,7 @@ final class MediaPauser {
 
     func breakDidEnd() {
         pending?.cancel()
+        breakIsLive = false
         guard pausedByUs else { return }
         pausedByUs = false
         let scripted = pausedScripted

@@ -25,6 +25,9 @@ final class BreakActionController {
     private let notify: (String, String) -> Void
     private let flashPulse: (String) -> Void
 
+    /// Counts break starts, so a Before Due action still waiting when its break began is dropped.
+    private var breakGeneration = 0
+
     init(notify: @escaping (String, String) -> Void,
          flashPulse: @escaping (String) -> Void) {
         self.notify = notify
@@ -41,9 +44,12 @@ final class BreakActionController {
             guard item.when == .beforeDue else { continue }
             guard beforeDue.enter(item.id, timeLeft: timeUntilBreak,
                                   window: TimeInterval(item.offsetSeconds)) else { continue }
-            let offset = TimeInterval(item.offsetSeconds)
-            let lead = max(0, (timeUntilBreak ?? 0))
-            schedule(after: max(0, offset - lead)) { [weak self] in
+            // Entered on time or late (a resume, a postpone): run now, never into the break.
+            let delay = BeforeDuePolicy.delay(offsetSeconds: item.offsetSeconds, timeLeft: max(0, timeUntilBreak ?? 0))
+            let generation = breakGeneration
+            schedule(after: delay) { [weak self] in
+                // The break already started: a "before" action no longer makes sense.
+                guard self?.breakGeneration == generation else { return }
                 self?.fire(item)
             }
         }
@@ -52,6 +58,7 @@ final class BreakActionController {
     /// After Start point: fire matching actions now, the After-Fade-In ones
     /// once the overlay has fully faded in, honoring their offset.
     func breakDidStart() {
+        breakGeneration += 1
         items = loadItems()
         beforeDue.reset()
         Trace.log("breakDidStart: \(items.count) action(s)")

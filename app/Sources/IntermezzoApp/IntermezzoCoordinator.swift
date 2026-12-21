@@ -361,6 +361,13 @@ final class BreakCoordinator: ObservableObject {
     private var awayIdleAtStart: TimeInterval = 0
     /// A sign of really leaving was seen during this spell: the screen locked, asleep or on the screen saver.
     private var awayConfirmed = false
+    /// When the last break ended (any outcome): idle time is never counted from before it.
+    private var lastBreakEndedAt: Date?
+    /// When the work cycle last restarted (break end, credit, reset): an older "count it as a break" offer lapses.
+    private var lastCycleResetAt: Date?
+    private var sleepObservers: [NSObjectProtocol] = []
+    /// Between willSleep and didWake: a tick that still runs then must not read the person as back.
+    private var isAsleep = false
 
     /// The screen is locked, asleep or showing the screen saver: the person is not reading it.
     private static func screenIsAway() -> Bool {
@@ -393,7 +400,7 @@ final class BreakCoordinator: ObservableObject {
         registerDefaults()
         ExerciseSeed.syncLibrary(context)
         cursorCountdown = CursorCountdownController(
-            onStart: { [weak self] in self?.takeShortNow(source: "reminder-card") },
+            onStart: { [weak self] in self?.takeDueNow(source: "reminder-card") },
             onSnooze1: { [weak self] in self?.snooze(minutes: 1) },
             onSnooze5: { [weak self] in self?.snooze(minutes: 5) },
             onSkip: { [weak self] in self?.handleSkip(source: "reminder-card") })
@@ -431,8 +438,38 @@ final class BreakCoordinator: ObservableObject {
         t.tolerance = 0.3          // lets the system coalesce this wake-up with others
         RunLoop.main.add(t, forMode: .common)
         heartbeat = t
+        observeSleep()
         NSLog("Intermezzo: heartbeat scheduled, state=\(String(describing: engine.state))")
         tick()
+    }
+
+    /// The Mac going to sleep is leaving the desk: the timer stops at that moment, so waking up never finds a
+    /// deadline in the past (an instant break). The return path of the idle check then credits or resets the cycle.
+    private func observeSleep() {
+        guard sleepObservers.isEmpty else { return }
+        let center = NSWorkspace.shared.notificationCenter
+        sleepObservers.append(center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) {
+            [weak self] _ in
+            MainActor.assumeIsolated { self?.beginSleepAway(now: Date()) }
+        })
+        sleepObservers.append(center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
+            [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.isAsleep = false
+                Trace.log("wake: the next input ends the absence")
+            }
+        })
+    }
+
+    private func beginSleepAway(now: Date) {
+        isAsleep = true
+        if awaySince != nil { awayConfirmed = true }
+        guard !isOnBreak, awaySince == nil else { return }
+        awaySince = now
+        awayConfirmed = true          // asleep is a real absence
+        awayIdleAtStart = 0
+        engine.pause(reason: .userAway, now: now)
+        Trace.log("sleep: timer stopped until the person is back")
     }
 
     private var tickCostTotal: UInt64 = 0
@@ -737,7 +774,15 @@ final class BreakCoordinator: ObservableObject {
         if !eventMonitor.isRunning { eventMonitor.start() }
         else if tickCount % 30 == 0 { eventMonitor.reenableIfNeeded() }
     }
-    if idleDetection {
+    if isAsleep {
+        // Keep the absence open until the Mac wakes up (see observeSleep).
+    } else if isOnBreak {
+        // The break itself is never time away: drop an absence that was still open when it began.
+        if awaySince != nil {
+            awaySince = nil
+            engine.resume(reason: .userAway, now: now)
+        }
+    } else if idleDetection {
         var idle = secondsSinceLastUserInput()
         if idleMethod == "monitor", eventMonitor.isRunning {
             // Be conservative: only treat the user as idle when BOTH the
@@ -745,6 +790,7 @@ final class BreakCoordinator: ObservableObject {
             // sees no events; polling then keeps us from false away-time.
             idle = min(idle, eventMonitor.idleSeconds())
         }
+        idle = AwayPolicy.effectiveIdle(idleSeconds: idle, now: now, lastBreakEnd: lastBreakEndedAt)
         let threshold = TimeInterval(max(10, d.integer(forKey: Keys.idleThresholdSeconds)))
             if idle > threshold && !ignoreNaturalBreak {
                 if awaySince == nil {
@@ -775,6 +821,7 @@ final class BreakCoordinator: ObservableObject {
                     : nil
                 if let credit {
                     engine.creditAway(kind: credit, now: now, config: config)
+                    lastCycleResetAt = now
                     if awayFor > resetAfter { PomodoroController.shared.abandon(at: now) }
                     Trace.log("away \(Int(withoutInput)) s counted as a \(credit) break")
                     post(title: "Witaj z powrotem",
@@ -786,18 +833,20 @@ final class BreakCoordinator: ObservableObject {
                     // "Timer Reset Logic": restart the work cycle at
                     // FULL length — returning never triggers an instant break.
                     engine.resetCycle(now: now, config: config)
+                    lastCycleResetAt = now
                     PomodoroController.shared.abandon(at: now)
                 } else {
                     // Back after a short stretch (or reading): the time before the timer stopped is given back.
                     engine.refundWorkTime(seconds: awayIdleAtStart, config: config)
                     Trace.log("idle: back after \(Int(withoutInput)) s, \(Int(awayIdleAtStart)) s given back to the timer")
                     if awayFor > config.breakDuration(for: .short) + 30 {
-                        post(title: "Witaj z powrotem",
-                             body: L("Byłeś nieobecny %lld min — zaliczyć to jako przerwę?", Int(awayFor / 60)),
-                             symbol: "hand.wave.fill",
-                             actions: [ToastAction(title: "Zalicz przerwę") { [weak self] in
-                                 self?.creditBreak(away: awayFor)
-                             }])
+                        let offeredAt = now
+                    post(title: "Witaj z powrotem",
+                         body: L("Byłeś nieobecny %lld min — zaliczyć to jako przerwę?", Int(awayFor / 60)),
+                         symbol: "hand.wave.fill",
+                         actions: [ToastAction(title: "Zalicz przerwę") { [weak self] in
+                             self?.creditBreak(away: awayFor, offeredAt: offeredAt)
+                         }])
                     }
                 }
                 engine.resume(reason: .userAway, now: now)
@@ -1287,6 +1336,8 @@ final class BreakCoordinator: ObservableObject {
                 scripts.breakDidStart()
                 breakActions.breakDidStart()
             case .breakCompleted:
+                lastBreakEndedAt = now
+                lastCycleResetAt = now
                 openRecord?.endedAt = now
                 openRecord?.outcomeRaw = BreakOutcome.completed.rawValue
                 openRecord = nil
@@ -1301,6 +1352,8 @@ final class BreakCoordinator: ObservableObject {
                 openPendingMessageIfNeeded()
                 overlay?.dismiss()
             case .breakSkipped(let kind):
+                lastBreakEndedAt = now
+                lastCycleResetAt = now
                 openRecord?.endedAt = now
                 openRecord?.wasSkipped = true
                 openRecord?.outcomeRaw = BreakOutcome.skipped.rawValue
@@ -1316,6 +1369,8 @@ final class BreakCoordinator: ObservableObject {
                 openPendingMessageIfNeeded()
                 overlay?.dismiss()
             case .breakPostponed(let kind):
+                lastBreakEndedAt = now
+                lastCycleResetAt = now
                 openRecord?.endedAt = now
                 openRecord?.wasSkipped = true
                 openRecord?.outcomeRaw = BreakOutcome.postponed.rawValue
@@ -1492,6 +1547,12 @@ final class BreakCoordinator: ObservableObject {
         Trace.log("break NOW requested (long) via \(source)")
         takeNow(.long, source: source)
     }
+    /// "Start the break" on a reminder: the kind that is due, so a long break is not replaced by a short one.
+    func takeDueNow(source: String) {
+        let kind = engine.previewNextKind(config: currentConfig())
+        Trace.log("break NOW requested (due: \(kind == .long ? "long" : "short")) via \(source)")
+        takeNow(kind, source: source)
+    }
 
     /// Set around a user-requested start so `.breakStarted` can mark the record (hand icon on the trend).
     private var manualStartPending = false
@@ -1573,6 +1634,12 @@ final class BreakCoordinator: ObservableObject {
 
     func handleSkip(source: String = "ui") {
         if engine.activeBreakKind != nil {
+            let strict = UserDefaults.standard.integer(forKey: Keys.strictMode) != 0
+            guard BreakStyleSettings.policy.allowsLiveSkip(from: SkipSource(logName: source), strictMode: strict) else {
+                Trace.log("skip via \(source) refused: the chosen strictness ends a break only from the menu bar")
+                NSSound.beep()
+                return
+            }
             Trace.log("skip live break via \(source) — next reminder in \(currentConfig().cycleMinutes) min")
             act { engine.skipBreak(now: Date(), config: currentConfig()) }
         } else if !engine.isPaused, engine.timeUntilBreak(now: Date()) != nil {
@@ -1779,14 +1846,22 @@ final class BreakCoordinator: ObservableObject {
         Trace.log("natural break logged: \(Int(away / 60)) min away")
     }
 
-    func creditBreak(away: TimeInterval) {
+    /// "Zalicz przerwę" on the welcome-back toast: the absence ended at `offeredAt`, so the record covers that
+    /// stretch, and the cycle moves like after a real short break. An old toast clicked later does nothing.
+    func creditBreak(away: TimeInterval, offeredAt: Date) {
         let now = Date()
-        let rec = BreakRecord(kind: .short, startedAt: now.addingTimeInterval(-away))
-        rec.endedAt = now
+        guard AwayPolicy.offerStillValid(offeredAt: offeredAt, now: now, lastCycleReset: lastCycleResetAt) else {
+            Trace.log("credit offer ignored: older than \(Int(AwayPolicy.creditOfferLifetime / 60)) min or a break came since")
+            return
+        }
+        let config = currentConfig()
+        let rec = BreakRecord(kind: .short, startedAt: offeredAt.addingTimeInterval(-away))
+        rec.endedAt = offeredAt
         context.insert(rec)
         totalCompletedBreaks += 1
-        engine.resetCycle(now: now, config: currentConfig())
-        refreshUI(now: now, config: currentConfig())
+        engine.creditAway(kind: .short, now: now, config: config)
+        lastCycleResetAt = now
+        refreshUI(now: now, config: config)
         Trace.log("credited away time as a break (\(Int(away)) s)")
     }
 }
