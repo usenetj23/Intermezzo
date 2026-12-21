@@ -196,6 +196,26 @@ final class WorkLogController: ObservableObject {
         Trace.log("work log: resumed interval from \(last.start)")
     }
 
+    /// Without this, the tracker's next save (with a newer modifiedAt) would undo the other Mac's change.
+    private func adoptRemoteEdit(_ item: SyncWork, ofLive local: WorkSessionRecord) {
+        let fresh = WorkSessionTracker(bridge: tracker.bridge, activeWithin: tracker.activeWithin)
+        if item.deleted {
+            context.delete(local)
+            SyncTombstones.add(item.id, at: item.modifiedAt)
+            openRecord = nil
+            tracker = fresh   // work from now on opens a new interval
+            UserDefaults.standard.removeObject(forKey: Self.ownOpenKey)
+            Trace.log("work log: the live interval was deleted on another Mac")
+            return
+        }
+        local.start = min(item.start, local.end)
+        local.placeRaw = item.place
+        local.note = item.note
+        local.modifiedAt = item.modifiedAt
+        tracker = WorkSessionTracker(bridge: tracker.bridge, activeWithin: tracker.activeWithin, resuming: local.interval)
+        Trace.log("work log: the live interval was edited on another Mac, edit adopted")
+    }
+
     private func write(_ interval: WorkInterval, into record: WorkSessionRecord?) {
         guard let record else {
             context.insert(WorkSessionRecord(start: interval.start, end: interval.end,
@@ -225,7 +245,9 @@ final class WorkLogController: ObservableObject {
         return alive + gone
     }
 
-    /// Takes in the merged intervals; the one being recorded here is left alone. Returns whether anything changed.
+    /// Takes in the merged intervals. For the one being recorded here, another Mac's later edit of where it was,
+    /// when it began or its note is adopted and a deletion ends it (the end and active time stay this Mac's).
+    /// Returns whether anything changed.
     @discardableResult
     func applySynced(_ items: [SyncWork]) -> Bool {
         let all = (try? context.fetch(FetchDescriptor<WorkSessionRecord>())) ?? []
@@ -234,7 +256,13 @@ final class WorkLogController: ObservableObject {
         var changed = false
         for item in items {
             if let local = byID[item.id] {
-                guard !isLive(local), item.modifiedAt > local.modifiedAt else { continue }
+                guard item.modifiedAt > local.modifiedAt else { continue }
+                if isLive(local) {
+                    adoptRemoteEdit(item, ofLive: local)
+                    if item.deleted { byID[item.id] = nil }
+                    changed = true
+                    continue
+                }
                 if item.deleted {
                     context.delete(local)
                     byID[item.id] = nil

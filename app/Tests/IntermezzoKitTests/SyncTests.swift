@@ -89,7 +89,7 @@ final class SyncTests: XCTestCase {
 
     // MARK: Pomodoro
 
-    func testPomodoroRecordsAddUpAndThePlanComesFromTheNewerLedger() {
+    func testPomodoroRecordsAddUpAndTasksFromBothMacsAreKept() {
         var work = PomodoroLedger()
         work.records = [record(at(0), "Raport")]
         work = work.addingTask(title: "Raport", estimate: 2)
@@ -98,8 +98,9 @@ final class SyncTests: XCTestCase {
         home = home.addingTask(title: "Kod", estimate: 3)
         let merged = work.merged(with: home, otherIsNewer: true)
         XCTAssertEqual(merged.records.map(\.startedAt), [at(0), at(5000)])
-        XCTAssertEqual(merged.tasks.map(\.title), ["Kod"])
-        XCTAssertEqual(work.merged(with: home, otherIsNewer: false).tasks.map(\.title), ["Raport"])
+        // Tasks merge one by one: one Mac's newer ledger no longer drops a task added on the other.
+        XCTAssertEqual(merged.tasks.map(\.title), ["Raport", "Kod"])
+        XCTAssertEqual(work.merged(with: home, otherIsNewer: false).tasks.map(\.title), ["Raport", "Kod"])
     }
 
     func testTheRunningPomodoroStaysLocal() {

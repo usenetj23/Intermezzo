@@ -46,7 +46,12 @@ final class PomodoroController: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         let loaded = PomodoroLedger.load(defaults.data(forKey: PomodoroKeys.ledger), parkingCorruptIn: defaults)
-        ledger = loaded.ledger
+        // A pomodoro still running from before quit or a restart was interrupted: void it, never bill the gap.
+        ledger = loaded.ledger.voidingInterruptedRun(at: Date())
+        if ledger != loaded.ledger {
+            Trace.log("pomodoro: a pomodoro from the previous launch was interrupted, voided")
+            if let data = PomodoroLedger.encode(ledger) { defaults.set(data, forKey: PomodoroKeys.ledger) }
+        }
         switch loaded.outcome {
         case .parkedCorrupt:
             Trace.log("pomodoro: stored ledger undecodable, raw bytes kept under \(PomodoroLedger.corruptKey)")
@@ -149,11 +154,16 @@ final class PomodoroController: ObservableObject {
 
     /// Called every UI tick: starts a pomodoro when work begins, drops a
     /// running one when the mode is switched off.
-    func reconcile(isWorking: Bool, minutes: Int, now: Date) {
+    func reconcile(isWorking: Bool, isPaused: Bool = false, minutes: Int, now: Date) {
         if rhythm != nil { tickRhythm(isWorking: isWorking, now: now) }
         if !isEnabled {
             if ledger.current != nil { apply(ledger.voiding(at: now)) }
             return
+        }
+        // The timer stood still (meeting, away, Pause All): that time is neither worked nor billed.
+        if let run = ledger.current {
+            if isPaused, !run.isPaused { apply(ledger.pausing(at: now)) }
+            if isWorking, run.isPaused { apply(ledger.resuming(at: now)) }
         }
         if isWorking && ledger.current == nil {
             apply(ledger.starting(taskID: currentTask?.id, minutes: minutes, at: now))
