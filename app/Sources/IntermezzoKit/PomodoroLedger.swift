@@ -523,3 +523,13 @@ public enum FocusAwakePolicy {
         runActive && !runPaused && idleSeconds <= maxIdleSeconds
     }
 }
+
+/// Whether a report period reaches back before the oldest pomodoro still stored: then it is incomplete and says so,
+/// instead of showing too little time (and too small amounts) without a word.
+public enum ReportCompleteness {
+    /// The date from which data is complete, when the period starts earlier; nil when the period is complete.
+    public static func incompleteBefore(historyStartsAt: Date?, periodStart: Date) -> Date? {
+        guard let first = historyStartsAt, periodStart < first else { return nil }
+        return first
+    }
+}

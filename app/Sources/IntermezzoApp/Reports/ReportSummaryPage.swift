@@ -50,6 +50,13 @@ struct ReportSummaryPage: View {
         String(format: "%.2f %@", value, currency.uppercased())
     }
 
+    static func day(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "d MMM yyyy"
+        f.locale = ReportData.locale
+        return f.string(from: date)
+    }
+
     private var periodText: String {
         let f = DateFormatter()
         f.dateFormat = "d MMM yyyy"
@@ -65,6 +72,10 @@ struct ReportSummaryPage: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Intermezzo report").font(.system(size: 26, weight: .bold, design: .serif))
             Text(periodText).font(.system(size: 13)).foregroundStyle(.secondary)
+            if let since = data.incompleteBefore(interval) {
+                Text("Pomodoro sprzed \(Self.day(since)) nie są już przechowywane: ten okres jest niepełny, a sumy i kwoty mogą być za niskie.")
+                    .font(.system(size: 11)).foregroundStyle(Color.orange)
+            }
             Divider()
             HStack(alignment: .top, spacing: 28) {
                 figure("\(inRange.count)", "pomodoros")
