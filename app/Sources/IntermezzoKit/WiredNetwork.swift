@@ -138,6 +138,17 @@ public enum VPNList {
         }
     }
 
+    /// For diagnostics a person may paste in public: how many profiles and in which states, never their names
+    /// (they often name an employer or a home).
+    public static func anonymousSummary(fromScutil text: String) -> String {
+        let states = states(fromScutil: text)
+        guard !states.isEmpty else { return "no VPN connections" }
+        var counts: [String: Int] = [:]
+        for entry in states { counts[entry.state.lowercased(), default: 0] += 1 }
+        let parts = counts.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }
+        return "\(states.count) VPN profile\(states.count == 1 ? "" : "s"): \(parts.joined(separator: ", "))"
+    }
+
     public static func connectedNames(fromScutil text: String) -> [String] {
         var names: [String] = []
         for rawLine in text.split(separator: "\n") {

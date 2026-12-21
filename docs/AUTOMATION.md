@@ -63,9 +63,13 @@ swift -e 'import Foundation; DistributedNotificationCenter.default().addObserver
 `intermezzo://…` addresses (see Settings › General › Automation, each with a Copy button), for example
 `intermezzo://break/long`, `intermezzo://postpone/10m`, `intermezzo://pause`, `intermezzo://awake/for/2h`.
 
+Any web page can open these addresses too. Each one has a switch next to it in Settings: turn off the ones you do not use.
+`intermezzo://button/<title>` runs the Break Actions of that button, but never a script or a Shortcut: those run only when
+you click the button in the app.
+
 `intermezzo://state?x-success=<url>` hands the state to another app: it opens `<url>` with the state added as the `state`
-query item. It works only while publishing is on and never for `http`, `https` or `file` addresses, so a web page cannot
-use it to read your state.
+query item. It works only while publishing is on and never for `http`, `https`, `file` or other addresses that reach a server or a person (`smb`,
+`vnc`, `ssh`, `mailto`, `sms` and the like), so a web page cannot use it to read your state.
 
 ## 4. Run your Shortcuts from Intermezzo
 

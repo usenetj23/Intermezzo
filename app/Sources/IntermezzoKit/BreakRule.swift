@@ -116,6 +116,16 @@ public struct BreakRule: Codable, Identifiable, Equatable {
 public final class BreakRuleStore {
     public static let storageKey = "breakRulesList"
 
+    /// Rules from stored JSON (nil on garbage; an empty list is valid).
+    public static func decode(_ data: Data?) -> [BreakRule]? {
+        guard let data, !data.isEmpty else { return nil }
+        return try? JSONDecoder().decode([BreakRule].self, from: data)
+    }
+
+    public static func encode(_ rules: [BreakRule]) -> Data? {
+        try? JSONEncoder().encode(rules)
+    }
+
     private let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {

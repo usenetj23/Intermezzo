@@ -22,6 +22,7 @@ public enum SyncPolicy {
         "updateLastCheck", "updateSkippedVersion", "updateNotifiedVersion",  // what this Mac did
         "awakeMode", "awakeUntil",  // what keeps this Mac awake right now
         "weatherLat", "weatherLon",  // each Mac's own place
+        "automationURLDisabled", "debugURLCommands",  // what web pages may trigger on this Mac
     ]
 
     public static func isSynced(key: String) -> Bool {

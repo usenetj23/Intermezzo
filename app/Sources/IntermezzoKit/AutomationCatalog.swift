@@ -15,6 +15,50 @@ public enum AutomationCommand: Equatable, Sendable {
     case state
 }
 
+extension AutomationCommand {
+    /// The group a person switches on or off in Settings: variants of one command share it.
+    public var family: String {
+        switch self {
+        case .startShort, .startLong: return "break"
+        case .postpone: return "postpone"
+        case .skip: return "skip"
+        case .pause: return "pause"
+        case .resume: return "resume"
+        case .reset: return "reset"
+        case .stopSound: return "stop-sound"
+        case .flash: return "flash"
+        case .notify: return "notify"
+        case .openPanel, .closePanel: return "panel"
+        case .button: return "button"
+        case .settings: return "settings"
+        case .lightOn, .lightOff, .lightPause: return "light"
+        case .awakeOn, .awakeOff, .awakeToggle, .awakeFor: return "awake"
+        case .state: return "state"
+        }
+    }
+}
+
+/// What an address may do. Any web page can open an `intermezzo://` address, so each family can be switched off
+/// (this Mac only), and `button/<title>` never runs a script or a Shortcut: those stay for clicks in the app.
+public enum AutomationURLPolicy {
+    /// The families switched off on this Mac (local, see SyncPolicy).
+    public static let disabledKey = "automationURLDisabled"
+
+    public static func isAllowed(_ command: AutomationCommand, disabled: Set<String>) -> Bool {
+        !disabled.contains(command.family)
+    }
+
+    public static func mayRun(_ kind: BreakActionKind) -> Bool { !kind.runsCode }
+}
+
+/// `intermezzo://debug/...` renders test images, writes files and changes diagnostic flags. It answers only on a
+/// Mac where it was switched on by hand: `defaults write com.automit.Intermezzo debugURLCommands -bool true`.
+public enum DebugURLPolicy {
+    public static let enabledKey = "debugURLCommands"
+
+    public static func isEnabled(_ stored: Bool?) -> Bool { stored == true }
+}
+
 /// Reads the public automation addresses. The `debug` host is deliberately not handled here.
 public enum AutomationURL {
     /// `host` is the first element after `intermezzo://`, `path` the rest.
@@ -66,13 +110,21 @@ public enum AutomationURL {
         }
     }
 
-    /// The address `intermezzo://state` was asked to call back (`x-success`), when it may be called: any scheme but
-    /// the web and file ones (a page that opens `intermezzo://state` must not be able to send the state to a server).
+    /// Schemes that reach a server or another person: a page that opens `intermezzo://state` must not be able to
+    /// send the state (or make Finder connect) anywhere through them.
+    static let refusedCallbackSchemes: Set<String> = [
+        "http", "https", "file", "ftp", "ftps", "ws", "wss", "javascript", "data",
+        "smb", "afp", "nfs", "cifs", "vnc", "ssh", "sftp", "telnet", "rdp", "ldap", "ldaps", "webdav", "webdavs",
+        "mailto", "sms", "tel", "facetime", "facetime-audio", "imessage", "itms-services",
+    ]
+
+    /// The address `intermezzo://state` was asked to call back (`x-success`), when it may be called: an app's own
+    /// scheme such as `shortcuts://`, never one of `refusedCallbackSchemes`.
     public static func stateCallback(in url: URL) -> URL? {
         guard let raw = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
             .first(where: { $0.name == "x-success" })?.value,
             let callback = URL(string: raw), let scheme = callback.scheme?.lowercased(), !scheme.isEmpty,
-            !["http", "https", "file", "ftp", "ftps", "ws", "wss", "javascript", "data"].contains(scheme) else { return nil }
+            !refusedCallbackSchemes.contains(scheme) else { return nil }
         return callback
     }
 

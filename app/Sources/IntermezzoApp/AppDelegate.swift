@@ -249,7 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         case .startLong: coordinator.takeLongNow(source: "url")
         case .postpone(let minutes): coordinator.snooze(minutes: minutes)
         case .skip: coordinator.handleSkip(source: "url")
-        case .button(let title): coordinator.fireButtonTitle(title)
+        case .button(let title): coordinator.fireButtonTitle(title, fromAddress: true)
         case .pause: coordinator.pauseAll()
         case .resume: coordinator.resumeAll()
         case .reset: coordinator.resetAll()
@@ -293,12 +293,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         let parts = url.path.split(separator: "/").map(String.init)
         let next = parts.isEmpty ? nil : parts.first
 
-        if url.host?.lowercased() == "state" {
-            replyWithState(to: url)
+        if url.host?.lowercased() != "debug", let command = AutomationURL.parse(host: url.host, path: parts) {
+            // Any web page can open these addresses: each family can be switched off in Settings › General.
+            let disabled = Set(UserDefaults.standard.stringArray(forKey: AutomationURLPolicy.disabledKey) ?? [])
+            guard AutomationURLPolicy.isAllowed(command, disabled: disabled) else {
+                Trace.log("intermezzo://\(command.family) refused: switched off in Settings")
+                return
+            }
+            if command == .state { replyWithState(to: url) } else { run(command) }
             return
         }
-        if url.host?.lowercased() != "debug", let command = AutomationURL.parse(host: url.host, path: parts) {
-            run(command)
+        if url.host?.lowercased() == "debug",
+           !DebugURLPolicy.isEnabled(UserDefaults.standard.object(forKey: DebugURLPolicy.enabledKey) as? Bool) {
+            Trace.log("intermezzo://debug refused: not switched on for this Mac (defaults write … \(DebugURLPolicy.enabledKey))")
             return
         }
 
@@ -408,7 +415,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
                                                     storm: qp("storm") == "1",
                                                     windKmh: Double(qp("wind") ?? "") ?? 6),
                    let png = NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:]) {
-                    try? png.write(to: URL(fileURLWithPath: out))
+                    // Atomic: the file is renamed into place, so a symlink planted at `out` is replaced, not followed.
+                    try? png.write(to: URL(fileURLWithPath: out), options: .atomic)
                     Trace.log("rainsnap written: \(out)")
                 } else {
                     Trace.log("rainsnap FAILED")
@@ -450,7 +458,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
                                                    wind: Double(qp("wind") ?? "") ?? 8, mouse: mouse),
                    let png = NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:]) {
                     if let dest = debugOut(qp("out"), "intermezzo-sky.png", ["png"], "skysnap") {
-                        try? png.write(to: dest)
+                        try? png.write(to: dest, options: .atomic)
                         Trace.log("skysnap written")
                     }
                 } else {
@@ -520,11 +528,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
                                 cv.cacheDisplay(in: NSRect(origin: .zero, size: cv.bounds.size), to: rep2)
                             }
                             if let data = rep2.representation(using: .png, properties: [:]) {
-                                let outPath = liveOut.path
-                                    .replacingOccurrences(of: ".png",
-                                        with: "-\(w.frame.origin.x)x\(w.frame.origin.y)-\(Int(w.frame.width)).png")
-                                try? data.write(to: URL(fileURLWithPath: outPath))
-                                Trace.log("livewire captured -> \(outPath)")
+                                let suffix = "-\(Int(w.frame.origin.x))x\(Int(w.frame.origin.y))-\(Int(w.frame.width))"
+                                guard let dest = DebugOutputPath.derived(liveOut, suffix: suffix) else { continue }
+                                try? data.write(to: dest, options: .atomic)
+                                try? DebugOutputPath.restrictToOwner(dest)
+                                Trace.log("livewire captured -> \(dest.path)")
                             }
                         }
                     }

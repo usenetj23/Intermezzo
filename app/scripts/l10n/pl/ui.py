@@ -713,6 +713,8 @@ STRINGS = {
         "Adresy intermezzo:// uruchomisz z Skrótów, skryptów, crona albo terminala (open \"intermezzo://break/long\"):",
     "Czas to liczba z jednostką s, m, h lub d (90s, 5m, 2h, 1d); sama liczba oznacza minuty.":
         "Czas to liczba z jednostką s, m, h lub d (90s, 5m, 2h, 1d); sama liczba oznacza minuty.",
+    "Każda strona internetowa może otworzyć taki adres. Wyłącz te, których nie używasz; warianty jednej komendy (np. break/short i break/long) wyłączają się razem. Adres button/<tytuł> nigdy nie uruchamia skryptów ani Skrótów.":
+        "Każda strona internetowa może otworzyć taki adres. Wyłącz te, których nie używasz; warianty jednej komendy (np. break/short i break/long) wyłączają się razem. Adres button/<tytuł> nigdy nie uruchamia skryptów ani Skrótów.",
     "Adresy działają w Skrótach macOS, skryptach, cronie i terminalu. „Kopiuj” wkłada do schowka gotowy przykład.":
         "Adresy działają w Skrótach macOS, skryptach, cronie i terminalu. „Kopiuj” wkłada do schowka gotowy przykład.",
     "Automatyzacja: adresy intermezzo://":

@@ -181,6 +181,8 @@ final class BreakOverlayController {
         showToken += 1
         countdownTimer?.invalidate()
         countdownTimer = nil
+        // The desktop capture behind the rain belongs to this break only: never shown again hours later.
+        RainBackdropStore.shared.clear()
         endsAt = nil
         progressText = nil
         guard animated, !windows.isEmpty else {
