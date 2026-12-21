@@ -2,8 +2,11 @@
 # Usage: measure_scenarios.sh <app path> <label>
 # Quits the running Intermezzo, starts <app path>, and measures CPU per scenario (idle, Settings panes,
 # menu-bar panel, a 2-minute idle at 1 s resolution). Needs the debug link intermezzo://debug/settings-close.
-# Leaves the measured build running: reopen your usual copy afterwards.
+# Leaves the measured build running: reopen your usual copy afterwards. Switches on the debug addresses
+# (turn them off again: defaults delete com.automit.Intermezzo debugURLCommands).
 APP="$1"; LABEL="$2"
+# The debug addresses answer only when switched on for this Mac (DebugURLPolicy).
+defaults write com.automit.Intermezzo debugURLCommands -bool true
 osascript -e 'tell application id "com.automit.Intermezzo" to quit' >/dev/null 2>&1; sleep 3
 open -n "$APP"; sleep 12
 P=$(pgrep -f "$APP/Contents/MacOS/Intermezzo" | head -1)

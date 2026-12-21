@@ -55,8 +55,8 @@ enum DiagnosticsCollector {
             ("BetterDisplay", String(describing: BetterDisplayLight.shared.link)),
             ("VPN (macOS says)", { () -> String in
                 guard let out = WorkDetector.runProcess("/usr/sbin/scutil", ["--nc", "list"]) else { return "scutil gave no answer" }
-                let states = VPNList.states(fromScutil: out)
-                return states.isEmpty ? "no VPN connections" : states.map { "\($0.name): \($0.state)" }.joined(separator: ", ")
+                // Counts and states only: profile names often name an employer or a home (PRIVACY.md).
+                return VPNList.anonymousSummary(fromScutil: out)
             }()),
             ("Network tunnels", WorkZoneProbe.interfaces().tunnels.isEmpty ? "none" : WorkZoneProbe.interfaces().tunnels),
             ("Wi-Fi", { () -> String in switch WorkDetector.wifiState() {

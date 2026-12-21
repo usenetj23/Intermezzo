@@ -709,6 +709,8 @@ STRINGS = {
         "You can run intermezzo:// addresses from Shortcuts, scripts, cron or the terminal (open \"intermezzo://break/long\"):",
     "Czas to liczba z jednostką s, m, h lub d (90s, 5m, 2h, 1d); sama liczba oznacza minuty.":
         "A time is a number with the unit s, m, h or d (90s, 5m, 2h, 1d); a bare number means minutes.",
+    "Każda strona internetowa może otworzyć taki adres. Wyłącz te, których nie używasz; warianty jednej komendy (np. break/short i break/long) wyłączają się razem. Adres button/<tytuł> nigdy nie uruchamia skryptów ani Skrótów.":
+        "Any web page can open such an address. Turn off the ones you do not use; variants of one command (e.g. break/short and break/long) switch off together. The button/<title> address never runs scripts or Shortcuts.",
     "Adresy działają w Skrótach macOS, skryptach, cronie i terminalu. „Kopiuj” wkłada do schowka gotowy przykład.":
         "The addresses work in macOS Shortcuts, scripts, cron and the terminal. “Copy” puts a ready example on the clipboard.",
     "Automatyzacja: adresy intermezzo://":

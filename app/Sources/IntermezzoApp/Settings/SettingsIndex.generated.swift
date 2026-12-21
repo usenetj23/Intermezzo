@@ -61,6 +61,7 @@ extension SettingsSearch {
         .init(.general, "Powiadomienia systemowe (DistributedNotificationCenter) przy każdej zmianie stanu i przy każdym zdarzeniu; userInfo zawiera event i json. Nazwy i lista zdarzeń są poniżej. Adres intermezzo://state?x-success=<adres> oddaje stan innej aplikacji, np. Skrótom.", anchor: "general-powiadomienia-systemowe-distributedn"),
         .init(.general, "Automatyzacja: adresy intermezzo://", anchor: "general-adresy-dzialaja-w-skrotach-macos-skr"),
         .init(.general, "Adresy działają w Skrótach macOS, skryptach, cronie i terminalu. „Kopiuj” wkłada do schowka gotowy przykład.", anchor: "general-adresy-dzialaja-w-skrotach-macos-skr"),
+        .init(.general, "Każda strona internetowa może otworzyć taki adres. Wyłącz te, których nie używasz; warianty jednej komendy (np. break/short i break/long) wyłączają się razem. Adres button/<tytuł> nigdy nie uruchamia skryptów ani Skrótów.", anchor: "general-kazda-strona-internetowa-moze-otwor"),
         .init(.status, "Zdrowie oczu", anchor: "status-orientacyjny-prog-ryzyka-ok-4-h-dzie"),
         .init(.status, "Orientacyjny próg ryzyka: ok. 4 h dziennie (Kaur i in. 2022).", anchor: "status-orientacyjny-prog-ryzyka-ok-4-h-dzie"),
         .init(.status, "Akcje", anchor: "status-pauza-teraz"),

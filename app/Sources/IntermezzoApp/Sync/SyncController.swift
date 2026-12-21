@@ -248,11 +248,17 @@ final class SyncController: ObservableObject {
         var stamps = loadStamps()
         var baseline = loadBaseline()
         var applied: [String] = []
+        let now = Date()
         for (key, setting) in remote where SyncPolicy.isSynced(key: key) {
-            guard setting.changedAt > (stamps[key] ?? .distantPast), let value = setting.value else { continue }
-            // Baseline first: the didChange notification must not stamp this as a local edit.
-            baseline[key] = setting.data
-            stamps[key] = setting.changedAt
+            let changedAt = SyncClock.trusted(setting.changedAt, now: now)
+            guard changedAt > (stamps[key] ?? .distantPast), let incoming = setting.value else { continue }
+            // Scripts and Shortcuts named by another Mac are never taken over (see SyncedCodeGuard).
+            let value = SyncedCodeGuard.incomingValue(key: key, remote: incoming, local: defaults.object(forKey: key))
+            guard let stored = try? SyncSetting(value: value, changedAt: changedAt) else { continue }
+            // Baseline first, and of the value really stored: the didChange notification must not stamp this as a
+            // local edit, or two Macs would keep sending their guarded lists back and forth.
+            baseline[key] = stored.data
+            stamps[key] = changedAt
             defaults.set(value, forKey: key)
             applied.append(key)
         }

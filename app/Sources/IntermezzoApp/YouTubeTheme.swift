@@ -66,6 +66,8 @@ struct YouTubePlayView: NSViewRepresentable {
         // Allow autoplay without a user gesture (the break overlay is not a
         // browsing context — the whole point is hands-free playback).
         config.mediaTypesRequiringUserActionForPlayback = []
+        // Nothing kept between breaks: no YouTube cookies or storage on disk (PRIVACY.md).
+        config.websiteDataStore = .nonPersistent()
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.setValue(false, forKey: "drawsBackground")
         if let url = URL(string: embedURL) {

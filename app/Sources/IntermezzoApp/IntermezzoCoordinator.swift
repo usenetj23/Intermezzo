@@ -1596,8 +1596,9 @@ final class BreakCoordinator: ObservableObject {
 
     /// Fire Break Actions of kind buttonClicked whose title matches (used by
     /// the overlay Water button and by intermezzo://button/<title> automation).
-    func fireButtonTitle(_ title: String) {
-        breakActions.fireButtonAction(title: title)
+    /// `fromAddress`: an `intermezzo://button/<title>`, which any web page can open: it never runs scripts or Shortcuts.
+    func fireButtonTitle(_ title: String, fromAddress: Bool = false) {
+        breakActions.fireButtonAction(title: title, fromAddress: fromAddress)
     }
 
     /// "Pause All Indefinitely": freeze the timer until the

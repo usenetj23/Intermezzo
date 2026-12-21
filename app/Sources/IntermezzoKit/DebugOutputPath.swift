@@ -26,6 +26,16 @@ public enum DebugOutputPath {
         return target
     }
 
+    /// A sibling of an already validated file: `shot.png` + "-0x0-1512" gives `shot-0x0-1512.png` in the same folder.
+    /// nil when the suffix could leave that folder or hide a control character.
+    public static func derived(_ validated: URL, suffix: String) -> URL? {
+        guard !suffix.contains("/"), !suffix.contains(".."),
+              !suffix.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F }) else { return nil }
+        let ext = validated.pathExtension
+        let stem = validated.deletingPathExtension().lastPathComponent
+        return validated.deletingLastPathComponent().appendingPathComponent("\(stem)\(suffix)").appendingPathExtension(ext)
+    }
+
     private static func resolved(_ path: String) -> String { canonical(path) }
 
     /// realpath(3) of the deepest existing ancestor (follows every symlink, also a final one),

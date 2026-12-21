@@ -5,6 +5,8 @@ import IntermezzoKit
 /// The state and the events for other programs, then every intermezzo:// address with a copy button (from `AutomationCatalog`).
 struct AutomationSection: View {
     @AppStorage(AutomationKeys.publish) private var publish = false
+    /// Families of addresses switched off on this Mac (`AutomationURLPolicy.disabledKey`).
+    @State private var disabledFamilies = Set(UserDefaults.standard.stringArray(forKey: AutomationURLPolicy.disabledKey) ?? [])
 
     private var stateFile: String { AutomationBus.stateFileURL.path }
 
@@ -52,8 +54,16 @@ struct AutomationSection: View {
         Section("Automatyzacja: adresy intermezzo://") {
             Text("Adresy działają w Skrótach macOS, skryptach, cronie i terminalu. „Kopiuj” wkłada do schowka gotowy przykład.")
                 .settingsNote().settingsAnchor("general-adresy-dzialaja-w-skrotach-macos-skr")
+            Text("Każda strona internetowa może otworzyć taki adres. Wyłącz te, których nie używasz; warianty jednej komendy (np. break/short i break/long) wyłączają się razem. Adres button/<tytuł> nigdy nie uruchamia skryptów ani Skrótów.")
+                .settingsNote().settingsAnchor("general-kazda-strona-internetowa-moze-otwor")
             ForEach(AutomationCatalog.urls, id: \.display) { entry in
                 HStack(alignment: .top) {
+                    if let family = Self.family(of: entry) {
+                        Toggle(isOn: allowed(family)) { Text(verbatim: "intermezzo://\(entry.display)") }
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.mini)
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "intermezzo://\(entry.display)")
                             .font(.system(.body, design: .monospaced))
@@ -68,5 +78,19 @@ struct AutomationSection: View {
                 }
             }
         }
+    }
+
+    private static func family(of entry: AutomationURLEntry) -> String? {
+        let parts = entry.example.split(separator: "/").map(String.init)
+        return AutomationURL.parse(host: parts.first, path: Array(parts.dropFirst()))?.family
+    }
+
+    private func allowed(_ family: String) -> Binding<Bool> {
+        Binding(
+            get: { !disabledFamilies.contains(family) },
+            set: { isOn in
+                if isOn { disabledFamilies.remove(family) } else { disabledFamilies.insert(family) }
+                UserDefaults.standard.set(disabledFamilies.sorted(), forKey: AutomationURLPolicy.disabledKey)
+            })
     }
 }

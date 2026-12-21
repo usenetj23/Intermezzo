@@ -64,7 +64,7 @@ compiler	IntermezzoApp/Settings/PomodoroPlanSection.swift:35	Add
 compiler	IntermezzoApp/Settings/ExercisesPane.swift:52	Add Exercise
 compiler	IntermezzoApp/Settings/ProjectSensorsSection.swift:110	Add rule
 compiler	IntermezzoApp/Settings/AIPane.swift:71	Adres serwera
-compiler	IntermezzoApp/Settings/AutomationSection.swift:53	Adresy działają w Skrótach macOS, skryptach, cronie i terminalu. „Kopiuj” wkłada do schowka gotowy przykład.
+compiler	IntermezzoApp/Settings/AutomationSection.swift:55	Adresy działają w Skrótach macOS, skryptach, cronie i terminalu. „Kopiuj” wkłada do schowka gotowy przykład.
 compiler	IntermezzoApp/Settings/BreaksPane.swift:199	After Any End
 compiler	IntermezzoApp/Settings/BreaksPane.swift:194	After Fade In
 compiler	IntermezzoApp/Settings/BreaksPane.swift:197	After Finish
@@ -102,8 +102,8 @@ compiler	IntermezzoApp/Settings/AppearancePane.swift:95	Automatycznie (jesienią
 compiler	IntermezzoApp/Settings/MonitorBrightnessControls.swift:20	Automatycznie (korektor albo macOS w automacie)
 compiler	IntermezzoApp/Settings/MonitorBrightnessControls.swift:22	Automatycznie (korektor albo nity w automacie)
 compiler	IntermezzoKit/BreakMessage.swift:182	Automatyzacja dla leniwych (czyli mądrych)
-compiler	IntermezzoApp/Settings/AutomationSection.swift:52	Automatyzacja: adresy intermezzo://
-compiler	IntermezzoApp/Settings/AutomationSection.swift:13	Automatyzacja: stan i zdarzenia
+compiler	IntermezzoApp/Settings/AutomationSection.swift:54	Automatyzacja: adresy intermezzo://
+compiler	IntermezzoApp/Settings/AutomationSection.swift:15	Automatyzacja: stan i zdarzenia
 compiler	IntermezzoApp/Settings/PomodoroPlanSection.swift:254	Averages %@ disruption points per pomodoro against %@ at %@ (an interruption counts %lld, an app switch 1). Put demanding tasks there.
 compiler	IntermezzoApp/Settings/LightPane.swift:72	Barwa
 compiler	IntermezzoApp/Settings/LightPane.swift:358	Barwa podąża za porą dnia powoli, nie szybciej niż ustawione K na minutę (np. 100 K zajmie wtedy kilka minut). Włączenie Światła i okno pełnoekranowe albo aplikacja wyjątek przełączają kolor w podanym czasie, ale dopiero po kilku sekundach, żeby krótkie przełączenia nie migały.
@@ -363,6 +363,7 @@ compiler	IntermezzoApp/Settings/LanguageSection.swift:10	Język / Language
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:58	Kalendarz
 compiler	IntermezzoApp/Settings/GeneralPane.swift:200	Kalendarz: odkładaj przerwę, gdy trwa lub zaraz zacznie się spotkanie
 compiler	IntermezzoKit/BreakMessage.swift:74	Kark i ramiona
+compiler	IntermezzoApp/Settings/AutomationSection.swift:57	Każda strona internetowa może otworzyć taki adres. Wyłącz te, których nie używasz; warianty jednej komendy (np. break/short i break/long) wyłączają się razem. Adres button/<tytuł> nigdy nie uruchamia skryptów ani Skrótów.
 compiler	IntermezzoApp/Settings/ConsistencyHeatmapView.swift:48	Każdy kwadrat to jeden dzień, każda kolumna to tydzień (od najstarszego po lewej do bieżącego po prawej, poniedziałek u góry). Im ciemniejszy, tym więcej ukończonych przerw: 1–2, 3–4, 5–7, 8 i więcej. Najedź na kwadrat, by zobaczyć dzień. %lld dni z przerwą w ostatnich %lld tygodniach; pominięte przerwy nie przyciemniają pola.
 compiler	IntermezzoApp/Settings/LightBrightnessSection.swift:44	Każdy słupek to jedna godzina doby, a wysokość to jasność ekranu (100% to pełna). Przeciągaj jak po wykresie barwy powyżej.
 compiler	IntermezzoApp/Hotkeys.swift:55	Key %lld
@@ -385,9 +386,9 @@ compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:?	Koniec trwającej przer
 compiler	IntermezzoApp/Settings/WorkDayEditor.swift:95	Koniec zablokowany: odcinek łączy się z trwającym.
 compiler	IntermezzoKit/HealthMessages.swift:105	Kontrast i rozmiar czcionki
 compiler	IntermezzoApp/Settings/SyncPane.swift:66	Kopia trafia do każdego zaznaczonego folderu; przy odczycie liczy się najnowszy plik każdego Maca.
-compiler	IntermezzoApp/Settings/AutomationSection.swift:63	Kopiuj
-compiler	IntermezzoApp/Settings/AutomationSection.swift:33	Kopiuj przykład odczytu
-compiler	IntermezzoApp/Settings/AutomationSection.swift:29	Kopiuj ścieżkę
+compiler	IntermezzoApp/Settings/AutomationSection.swift:73	Kopiuj
+compiler	IntermezzoApp/Settings/AutomationSection.swift:35	Kopiuj przykład odczytu
+compiler	IntermezzoApp/Settings/AutomationSection.swift:31	Kopiuj ścieżkę
 compiler	IntermezzoApp/Settings/AboutPane.swift:80	Kopiuje do schowka wersję aplikacji i macOS, model Maca, monitory, stan uprawnień i funkcje, które się wycofały, oraz kilka linii dziennika o świetle i multimediach. Bez nazw sieci, tytułów z kalendarza, miejsc i nazwy użytkownika. Nic nie jest wysyłane: wklej to do zgłoszenia na GitHubie.
 compiler	IntermezzoApp/Settings/MonitorBrightnessControls.swift:24	Korektor (wykresy godzin i pokoju)
 compiler	IntermezzoApp/Settings/LightBrightnessSection.swift:70	Korektor jasności zastępuje teraz przyciemnianie monitorów wieczorem z sekcji BetterDisplay.
@@ -398,7 +399,7 @@ compiler	IntermezzoKit/BreakMessage.swift:88	Krążenia ramion do tyłu x10. Sk�
 compiler	IntermezzoKit/BreakMessage.swift:108	Kręgosłup i odcinek lędźwiowy
 compiler	IntermezzoApp/Settings/AwakePane.swift:138	Kto jeszcze trzyma Maca
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:62	LAN z Rejestru pracy
-compiler	IntermezzoApp/BreakOverlay.swift:529	LONG BREAK
+compiler	IntermezzoApp/BreakOverlay.swift:531	LONG BREAK
 compiler	IntermezzoApp/Settings/LightPane.swift:247	Lampy w pokoju (dom i reszta miejsc)
 compiler	IntermezzoApp/Settings/LightPane.swift:253	Lampy w pracy
 compiler	IntermezzoApp/Settings/PomodoroPlanSection.swift:228	Last 7 days by project
@@ -607,7 +608,7 @@ compiler	IntermezzoApp/Settings/FlashPane.swift:29	Play demo
 compiler	IntermezzoApp/Settings/RelaxationAudioSection.swift:15	Play relaxing audio during breaks
 compiler	IntermezzoApp/Settings/BreaksPane.swift:81	Play sound at break start
 compiler	IntermezzoApp/Settings/RelaxationAudioSection.swift:28	Playback volume during breaks (independent of the system volume)
-compiler	IntermezzoApp/Settings/AutomationSection.swift:18	Plik stanu
+compiler	IntermezzoApp/Settings/AutomationSection.swift:20	Plik stanu
 compiler	IntermezzoApp/Settings/ConsistencyHeatmapView.swift:12	Pn
 compiler	IntermezzoApp/Settings/AIPane.swift:55	Po kliknięciu funkcji AI program wyśle do wybranego przez Ciebie modelu Twój opis i potrzebne do niej dane o ustawieniach lub zbiorcze liczby o przerwach. Model systemowy Apple działa na tym Macu. Serwer, który wskażesz, może być na innym komputerze lub w internecie.
 compiler	IntermezzoApp/Settings/AIPane.swift:105	Pobieram…
@@ -659,7 +660,7 @@ compiler	IntermezzoApp/Settings/AppearancePane.swift:93	Pory roku
 compiler	IntermezzoApp/Settings/AboutPane.swift:37	Postaw kawę…
 compiler	IntermezzoApp/Settings/GeneralPane.swift:325	Postpone next break
 compiler	IntermezzoApp/Settings/AppearancePane.swift:65	Powiadomienia
-compiler	IntermezzoApp/Settings/AutomationSection.swift:39	Powiadomienia systemowe (DistributedNotificationCenter) przy każdej zmianie stanu i przy każdym zdarzeniu; userInfo zawiera event i json. Nazwy i lista zdarzeń są poniżej. Adres intermezzo://state?x-success=<adres> oddaje stan innej aplikacji, np. Skrótom.
+compiler	IntermezzoApp/Settings/AutomationSection.swift:41	Powiadomienia systemowe (DistributedNotificationCenter) przy każdej zmianie stanu i przy każdym zdarzeniu; userInfo zawiera event i json. Nazwy i lista zdarzeń są poniżej. Adres intermezzo://state?x-success=<adres> oddaje stan innej aplikacji, np. Skrótom.
 compiler	IntermezzoApp/Settings/AppearancePane.swift:38	Powierzchnia
 compiler	IntermezzoApp/Settings/AwakePane.swift:41	Powód: %@
 compiler	IntermezzoApp/IntermezzoCoordinator.swift:1428	Poza godzinami pracy
@@ -720,7 +721,7 @@ compiler	IntermezzoApp/Settings/LightMonitorsSection.swift:76	Przywróć ogólne
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:231	Przywróć wersję z galerii
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:36	Przyznaj uprawnienia…
 compiler	IntermezzoApp/Settings/ConsistencyHeatmapView.swift:13	Pt
-compiler	IntermezzoApp/Settings/AutomationSection.swift:14	Publikuj stan i zdarzenia dla innych programów
+compiler	IntermezzoApp/Settings/AutomationSection.swift:16	Publikuj stan i zdarzenia dla innych programów
 compiler	IntermezzoApp/Settings/AppearancePane.swift:77	Pływająca pastylka
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:86	Random
 compiler	IntermezzoKit/HealthMessages.swift:173	Rano wyjdź na światło dzienne: to najlepszy „ekran” dla zegara dobowego.
@@ -815,7 +816,7 @@ compiler	IntermezzoApp/Settings/AdvancedPane.swift:89	Skanowanie…
 compiler	IntermezzoApp/Settings/AdvancedPane.swift:88	Skanuj teraz
 compiler	IntermezzoApp/Panel/MenuBarPanelView.swift:172	Skip break
 compiler	IntermezzoApp/Settings/GeneralPane.swift:326	Skip next/current break
-compiler	IntermezzoApp/BreakOverlay.swift:649	Skip »
+compiler	IntermezzoApp/BreakOverlay.swift:651	Skip »
 compiler	IntermezzoApp/HoldToSkipButton.swift:26	Skip!
 compiler	IntermezzoApp/Reports/DayReportPage.swift:108	Skipped break
 compiler	IntermezzoApp/AI/WeeklySummaryView.swift:39	Skopiuj
@@ -851,7 +852,7 @@ compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:125	Stan
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:70	Stan Intermezzo
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:44	Stan timera
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:191	Stan timera Intermezzo
-compiler	IntermezzoApp/BreakOverlay.swift:609	Stand up. Look far away. Stretch.
+compiler	IntermezzoApp/BreakOverlay.swift:611	Stand up. Look far away. Stretch.
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:299	Start at a random point
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:301	Start at: %llds
 compiler	IntermezzoApp/Settings/RhythmExperimentSection.swift:42	Start experiment
@@ -888,7 +889,7 @@ compiler	IntermezzoApp/Settings/SettingsSearch.swift:136	Szukaj w ustawieniach
 compiler	IntermezzoApp/Settings/MessagesPane.swift:38	Szukaj wiadomości…
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:13	Szyba i pogoda
 compiler	IntermezzoApp/Settings/AppearancePane.swift:30	Słońce
-compiler	IntermezzoApp/BreakOverlay.swift:529	TIME FOR A BREAK
+compiler	IntermezzoApp/BreakOverlay.swift:531	TIME FOR A BREAK
 compiler	IntermezzoApp/Settings/WorkLogPane.swift:209	Tabela dni
 compiler	IntermezzoApp/Settings/LightPane.swift:254	Tak samo jak wyżej
 compiler	IntermezzoApp/Settings/ExercisesPane.swift:57	Take a moment. Breathe. Reset.
@@ -1167,9 +1168,9 @@ compiler	IntermezzoApp/Settings/WorkCalendar.swift:136	Zamknij
 compiler	IntermezzoApp/Settings/LightMonitorsSection.swift:16	Zapamiętane, niepodłączone
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:332	Zapis nie powiódł się.
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:61	Zapisane miejsce
-compiler	IntermezzoApp/BreakActions.swift:217	Zapisano %lld ml %@ · dziś %lld ml (%@)
+compiler	IntermezzoApp/BreakActions.swift:221	Zapisano %lld ml %@ · dziś %lld ml (%@)
 compiler	IntermezzoApp/Settings/GeneralPane.swift:115	Zapisuj dłuższą nieobecność jako przerwę naturalną
-compiler	IntermezzoApp/Settings/AutomationSection.swift:15	Zapisuje stan (timer, przerwa, strefa pracy, spotkanie, Skupienie, bezczynność) do pliku i wysyła powiadomienia systemowe przy zdarzeniach, żeby narzędzia takie jak autoMate nie musiały go odczytywać co kilka sekund. Dane zostają na tym Macu, a w stanie nie ma tytułów wydarzeń ani nazw sieci. Akcje przerw reagujące na zdarzenia działają także przy wyłączonym przełączniku.
+compiler	IntermezzoApp/Settings/AutomationSection.swift:17	Zapisuje stan (timer, przerwa, strefa pracy, spotkanie, Skupienie, bezczynność) do pliku i wysyła powiadomienia systemowe przy zdarzeniach, żeby narzędzia takie jak autoMate nie musiały go odczytywać co kilka sekund. Dane zostają na tym Macu, a w stanie nie ma tytułów wydarzeń ani nazw sieci. Akcje przerw reagujące na zdarzenia działają także przy wyłączonym przełączniku.
 compiler	IntermezzoApp/Settings/LightPane.swift:352	Zapisuje w dzienniku każdą zmianę celu, przejście, zapis koloru na ekran i akcję BetterDisplay, z powodem i czasem co do milisekundy. Włącz, gdy ekran mignie, i wyślij fragment pliku z tą chwilą.
 compiler	IntermezzoApp/Settings/WorkDayEditor.swift:50	Zapisz
 compiler	IntermezzoApp/Settings/BreaksPane.swift:172	Zapisz napój (Nawodnienie)

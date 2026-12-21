@@ -124,9 +124,13 @@ final class BreakActionController {
 
     /// When Button Clicked point: the control panel calls this for its
     /// custom buttons; only `buttonClicked` actions matching the title run.
-    func fireButtonAction(title: String) {
+    func fireButtonAction(title: String, fromAddress: Bool = false) {
         items = loadItems()
         for item in items where item.enabled && item.when == .buttonClicked && item.title == title {
+            if fromAddress, !AutomationURLPolicy.mayRun(item.kind) {
+                Trace.log("intermezzo://button/\(title): \(item.kind.rawValue) action not run from an address")
+                continue
+            }
             fire(item)
         }
     }

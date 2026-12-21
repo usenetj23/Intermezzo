@@ -178,7 +178,8 @@ No account, no telemetry, no server. The only network requests are the optional 
 
 - Drinks stay in Intermezzo's own log: writing them to Health needs an entitlement that Apple restricts and the releases do not have.
 - Some features use private macOS frameworks: MediaRemote for pausing media and DisplayServices for the ambient-light reading. They may stop working after a macOS update, and the app then falls back to simpler behaviour.
-- URL commands such as `intermezzo://skip` can be opened by any web page. Turn off the ones you do not need.
+- URL commands such as `intermezzo://skip` can be opened by any web page. Turn off the ones you do not need in **Settings › General › Automation**. `button/<title>` never runs scripts or Shortcuts, and the `debug/…` addresses answer only after `defaults write com.automit.Intermezzo debugURLCommands -bool true`.
+- Sync never carries code: a script path or a Shortcut name in a Break Action or a Rule stays on the Mac where it was chosen. Such an item made on another Mac arrives switched off, and you pick the script on this Mac.
 - Tested on a MacBook Pro (M5, 128 GB), a MacBook Air (M4, 16 GB) and a Mac Studio (M3 Ultra, 96 GB). Not tried on Intel Macs or on many monitor models. **Settings › About › Copy diagnostics** puts what a bug report needs on your clipboard; nothing is sent.
 
 ## Building

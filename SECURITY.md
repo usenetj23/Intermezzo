@@ -18,10 +18,10 @@ This is a personal project, so I cannot promise a response time, but I read ever
 
 Intermezzo runs locally, has no server and no account. Areas where a problem would matter:
 
-- the `intermezzo://` URL commands, which can be opened by any web page (the README lists this as a known limitation, and each command can be turned off);
+- the `intermezzo://` URL commands, which can be opened by any web page (the README lists this as a known limitation; each family of commands can be turned off in Settings, `button/<title>` never runs scripts or Shortcuts, and the `debug` addresses are off unless switched on by hand);
 - AppleScript rule scripts and the gallery scripts, which run on your Mac;
 - the optional AI features: how the API key is stored (macOS Keychain), what is sent to the chosen server, and how answers of a model are handled (they must never be run or applied without the user's approval);
-- the sync folder files and the diagnostic log;
+- the sync folder files (they never carry a script path or a Shortcut name that this Mac would run) and the diagnostic log;
 - the release build, its signature and its notarisation.
 
 Releases since 1.45.2 are signed with a Developer ID and notarised by Apple. Older ones are signed ad hoc, and so are local builds. That is documented, not a vulnerability by itself.
