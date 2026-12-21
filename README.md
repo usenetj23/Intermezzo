@@ -167,7 +167,7 @@ It must say `accepted` and `source=Notarized Developer ID`.
 Other checks:
 - Zips up to 1.45.0 carry a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations): `gh attestation verify <zip> -R usenetj23/Intermezzo`. Signing changes the file, so it does not match the zip of later releases.
 - Every push is scanned by [CodeQL](https://github.com/usenetj23/Intermezzo/security/code-scanning), GitHub's static security analysis, and the unit tests run on each change.
-- Each release lists the zip's SHA-256 checksum. Compare it with `shasum -a 256 Intermezzo-1.45.2.zip`.
+- Each release lists the zip's SHA-256 checksum. Compare it with `shasum -a 256 Intermezzo-1.46.0.zip`.
 - You can always build the app yourself from source (see [Building](#building)).
 
 ## Privacy
