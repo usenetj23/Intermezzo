@@ -175,6 +175,7 @@ final class RainMetalView: NSView {
     private var lastTime = CACurrentMediaTime()
     fileprivate var startTime = CACurrentMediaTime()
     private var nextFlash = CACurrentMediaTime() + 8
+    private var flashReduced = false
     private var flashStart = -10.0
     fileprivate var fallback: RainGlassCAView?
     private var framesLogged = 0
@@ -465,12 +466,10 @@ final class RainMetalView: NSView {
         if storm, now >= nextFlash {
             flashStart = now
             nextFlash = now + Double.random(in: 7...15)
+            flashReduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         }
-        let flashAge = Float(now - flashStart)
-        let flash: Float = storm && flashAge < 0.7
-            ? max(0, (flashAge < 0.08 ? flashAge / 0.08 : 1 - (flashAge - 0.08) / 0.62))
-              * (0.55 + 0.45 * abs(sin(flashAge * 38)))
-            : 0
+        // One soft flash, no flicker; none with Reduce Motion (LightningFlash).
+        let flash: Float = storm ? LightningFlash.intensity(age: Float(now - flashStart), reduceMotion: flashReduced) : 0
         return Params(
             a: [0.40, 0.60, 0.80, 256],                  // refractBase, refractScale, shadowOffset, shininess
             b: [mist, flash, 0.955, 0.985],              // smooth edge of a drop (alpha threshold)

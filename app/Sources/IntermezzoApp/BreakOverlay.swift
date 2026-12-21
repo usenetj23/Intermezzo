@@ -101,6 +101,9 @@ final class BreakOverlayController {
 
     // MARK: - Present / dismiss
 
+    /// The app that was in front when the break took the keyboard, activated again when the break ends.
+    private var previousFrontApp: NSRunningApplication?
+
     func show(kind: BreakKind, duration: TimeInterval, progressText: String? = nil,
               headline: String? = nil, detail: String? = nil, trend: [BreakMarker] = [],
               textTheme: TextThemeSnapshot? = nil, imageTheme: ImageThemeSnapshot? = nil,
@@ -137,7 +140,12 @@ final class BreakOverlayController {
         // Fade the whole overlay in.
         windows.forEach { $0.alphaValue = 0 }
         reapplyBlockingAndOrder()
-        if !preview { NSApp.activate(ignoringOtherApps: true) }
+        // A soft break is click-through and never takes the keyboard: typing goes on in the person's app.
+        if !isPreview {
+            let front = NSWorkspace.shared.frontmostApplication
+            previousFrontApp = front?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : front
+            NSApp.activate(ignoringOtherApps: true)
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settleSeconds) { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, token == self.showToken, !self.windows.isEmpty else { return }
@@ -177,7 +185,10 @@ final class BreakOverlayController {
     func dismiss(animated: Bool = true) {
         if !windows.isEmpty {
             NSLog("Intermezzo overlay: dismiss() tearing down %d windows", windows.count)
+            // Hand the keyboard back to the app that had it before the break.
+            if let app = previousFrontApp, !app.isTerminated { app.activate() }
         }
+        previousFrontApp = nil
         showToken += 1
         countdownTimer?.invalidate()
         countdownTimer = nil

@@ -68,7 +68,10 @@ final class EdgeGlowController {
             pulse.duration = 1.1
             pulse.autoreverses = true
             pulse.repeatCount = .infinity
-            view.layer?.add(pulse, forKey: "pulse")
+            // Reduce Motion: a steady glow instead of a pulse.
+            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                view.layer?.add(pulse, forKey: "pulse")
+            }
             window.contentView = view
             window.alphaValue = 0
             window.orderFront(nil)

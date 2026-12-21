@@ -150,11 +150,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
                     if self?.statusItem.button?.title.isEmpty == false { self?.statusItem.button?.title = "" }
                 }
                 self?.chip?.update(text: text, symbol: self?.coordinator.statusSymbol ?? "timer")
-                // When a break starts, the full-screen overlay takes over —
-                // drop the popup so nothing floats above it.
-                if self?.coordinator.isOnBreak == true, self?.panel.isVisible == true {
-                    self?.closePanel()
-                }
+            }
+            .store(in: &cancellables)
+        // When a break starts, the full-screen overlay takes over: drop the popup so nothing floats above it. Only at
+        // that moment: a panel opened during the break (the way out in soft and hardcore breaks) stays open.
+        coordinator.$isOnBreak
+            .removeDuplicates()
+            .filter { $0 }
+            .sink { [weak self] _ in
+                if self?.panel.isVisible == true { self?.closePanel() }
             }
             .store(in: &cancellables)
 
@@ -183,8 +187,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             }
             // Emergency exit that needs no mouse: Esc twice within 0.7 s ends the break
             // (not in strict mode). The global hotkey ⌃⌥S does the same from anywhere.
+            // handleSkip checks the strictness again (hardcore and strict mode take Esc away).
             if event.keyCode == 53, !event.isARepeat,
-               UserDefaults.standard.integer(forKey: Keys.strictMode) == 0 {
+               BreakStyleSettings.policy.allowsLiveSkip(
+                   from: .escape, strictMode: UserDefaults.standard.integer(forKey: Keys.strictMode) != 0) {
                 if Date().timeIntervalSince(self.lastEscape) < 0.7 {
                     self.lastEscape = .distantPast
                     self.coordinator.handleSkip(source: "esc")

@@ -1,4 +1,5 @@
 import AppKit
+import IntermezzoKit
 import SwiftUI
 
 // Rain on a window pane, Core Animation edition.
@@ -240,11 +241,14 @@ final class RainGlassCAView: NSView {
         flashTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, self.window?.isVisible == true else { return }
-                let a = CAKeyframeAnimation(keyPath: "opacity")
-                a.values = [0, 0.42, 0.08, 0.30, 0]
-                a.keyTimes = [0, 0.08, 0.22, 0.34, 1]
-                a.duration = 0.7
-                self.flash.add(a, forKey: "flash")
+                // One soft flash (no double flicker), none with Reduce Motion: see LightningFlash.
+                if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                    let a = CAKeyframeAnimation(keyPath: "opacity")
+                    a.values = [0, 0.38, 0]
+                    a.keyTimes = [0, NSNumber(value: 0.08 / Double(LightningFlash.duration)), 1]
+                    a.duration = CFTimeInterval(LightningFlash.duration)
+                    self.flash.add(a, forKey: "flash")
+                }
                 self.scheduleFlash()
             }
         }

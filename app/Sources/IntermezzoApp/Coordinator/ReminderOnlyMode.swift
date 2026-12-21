@@ -62,7 +62,7 @@ extension BreakCoordinator {
     private func nudge(title: String, body: String, sound: String) {
         ToastCenter.shared.show(
             title: title, body: body, symbol: "bell.badge.fill",
-            actions: [ToastAction(title: "Zacznij przerwę") { [weak self] in self?.takeShortNow(source: "reminder-only") },
+            actions: [ToastAction(title: "Zacznij przerwę") { [weak self] in self?.takeDueNow(source: "reminder-only") },
                       ToastAction(title: "Zrobiłem przerwę") { [weak self] in self?.acknowledgeBreakTaken() },
                       ToastAction(title: "+5 min") { [weak self] in self?.snooze(minutes: 5) }])
         if UserDefaults.standard.integer(forKey: Keys.playSound) != 0 {
@@ -74,12 +74,14 @@ extension BreakCoordinator {
     func acknowledgeBreakTaken() {
         let now = Date()
         let config = currentConfig()
-        let record = BreakRecord(kind: engine.previewNextKind(config: config), startedAt: now)
+        let kind = engine.previewNextKind(config: config)
+        let record = BreakRecord(kind: kind, startedAt: now)
         record.endedAt = now
         record.outcomeRaw = BreakOutcome.completed.rawValue
         record.startedManually = true
         context.insert(record)
-        engine.resetCycle(now: now, config: config)
+        // Moves the short/long cycle like the break it records, not only the timer.
+        engine.creditAway(kind: kind, now: now, config: config)
         clearReminderOnly()
         Trace.log("reminder-only: user says a break was taken")
         refreshUI(now: now, config: config)
