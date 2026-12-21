@@ -74,7 +74,7 @@ compiler	IntermezzoApp/Settings/AdvancedPane.swift:73	After you allow something 
 compiler	IntermezzoApp/Settings/StatusPane.swift:53	Akcje
 compiler	IntermezzoKit/BreakMessage.swift:188	Akcje i skrypty na przerwach
 compiler	IntermezzoKit/BreakMessage.swift:190	Akcje przerw: na każdym etapie przerwy (przed, po, przy kliknięciu przycisku)\nmożesz: pokazać powiadomienie, zagrać lub wygasić dźwięk, rozjaśnić ekran,\nwyciszyć system (z zapamiętaniem stanu), pauzować muzykę, uruchomić AppleScript.\n\nDo tego własne teksty na przerwie, slajdy zdjęć i filmy z YouTube\njako tapeta przerwy. Wszystko offline, wszystko Twoje.
-compiler	IntermezzoApp/Settings/AboutPane.swift:56	Aktualizacje
+compiler	IntermezzoApp/Settings/AboutPane.swift:55	Aktualizacje
 compiler	IntermezzoApp/Settings/WorkLogPane.swift:176	Aktywnie przy komputerze
 compiler	IntermezzoApp/Settings/StatusPane.swift:126	Aktywny czas przy ekranie dziś
 compiler	IntermezzoApp/Settings/AdvancedPane.swift:86	Alarmuj o drugiej kopii Intermezzo
@@ -84,7 +84,7 @@ compiler	IntermezzoApp/Settings/RhythmExperimentSection.swift:50	Alternates the 
 compiler	IntermezzoKit/HealthMessages.swift:123	Amerykańska Akademia Okulistyki (AAO) nie widzi mocnych dowodów, że niebieskie światło z ekranów powoduje zmęczenie oczu, i nie zaleca okularów z filtrem. Przegląd Kaur 2022: wyniki badań są niespójne, a próby małe (ok. 20 osób). Systematyczny przegląd Blasioli i Baleiron: rola niebieskiego światła dla przyszłego zdrowia wzroku jest niepewna.\n\nCo faktycznie pomaga: przerwy, mruganie, światło i ergonomia. Tryb nocny bywa wygodny wieczorem, ale to nie jest leczenie zmęczenia oczu.\n\nŹródła: Harvard Health (AAO); Kaur i in. 2022; Blasioli i Baleiron (streszczenie).
 compiler	IntermezzoApp/Reports/ReportSummaryPage.swift:95	Amounts
 compiler	IntermezzoApp/Settings/ScriptGalleryPane.swift:72	Anuluj
-compiler	IntermezzoApp/Settings/AboutPane.swift:66	Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań.
+compiler	IntermezzoApp/Settings/AboutPane.swift:89	Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.
 compiler	IntermezzoApp/Settings/AwakePane.swift:101	Aplikacje
 compiler	IntermezzoApp/Settings/LightPane.swift:198	Aplikacje bez zmiany barw
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:142	Aplikacji nie ma na tym Macu: %@. Sprawdź uruchomione procesy przez System Events zamiast „tell application”.
@@ -229,7 +229,7 @@ compiler	IntermezzoApp/Settings/AppearancePane.swift:31	Deszcz
 compiler	IntermezzoApp/Settings/GeneralPane.swift:102	Detect inactivity
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:311	Detected: %@
 compiler	IntermezzoApp/Settings/AdvancedPane.swift:28	Detekcja naturalnej przerwy:
-compiler	IntermezzoApp/Settings/AboutPane.swift:45	Diagnostyka
+compiler	IntermezzoApp/Settings/AboutPane.swift:44	Diagnostyka
 compiler	IntermezzoApp/Settings/BreaksPane.swift:164	Display Notification
 compiler	IntermezzoKit/HealthMessages.swift:288	Dla rodziców
 compiler	IntermezzoApp/Settings/LightPane.swift:183	Dla wysokich szerokości geograficznych: długi zmierzch, łagodniejsze i dłuższe przejście, 2300 K przed snem.
@@ -254,7 +254,6 @@ compiler	IntermezzoApp/Settings/PomodoroPlanSection.swift:134	Done
 compiler	IntermezzoApp/Settings/AIPane.swift:61	Dostawca
 compiler	IntermezzoApp/Settings/LightPane.swift:37	Dostosowuj barwę ekranu do pory dnia
 compiler	IntermezzoApp/Settings/LightBrightnessSection.swift:20	Dostosowuj jasność ekranu do pory dnia i światła w pokoju
-compiler	IntermezzoApp/Settings/AboutPane.swift:100	Dostępna wersja %@
 compiler	IntermezzoApp/Settings/AIPane.swift:110	Dostępne modele
 compiler	IntermezzoApp/Settings/LightPane.swift:195	Dotyczy tylko tego monitora, na którym okno zajmuje cały ekran (film, gra, prezentacja). Pozostałe monitory zostają ocieplone.
 compiler	IntermezzoApp/Settings/BreaksPane.swift:63	Duration: %@
@@ -343,9 +342,10 @@ compiler	IntermezzoApp/Settings/BreakLookSections.swift:242	Image scale:
 compiler	IntermezzoApp/Settings/BreaksPane.swift:314	Increase by %
 compiler	IntermezzoApp/Settings/ScriptGalleryPane.swift:117	Instalacja nie powiodła się.
 compiler	IntermezzoApp/Settings/ProjectSensorsSection.swift:70	Install
-compiler	IntermezzoApp/Settings/AboutPane.swift:23	Intermezzo
+compiler	IntermezzoApp/Settings/AboutPane.swift:83	Instaluj automatycznie
+compiler	IntermezzoApp/Settings/AboutPane.swift:22	Intermezzo
 compiler	IntermezzoApp/Settings/GeneralPane.swift:195	Intermezzo Intelligence
-compiler	IntermezzoApp/Settings/AboutPane.swift:40	Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.
+compiler	IntermezzoApp/Settings/AboutPane.swift:39	Intermezzo jest darmowe i takie zostanie. Żadna funkcja nie zależy od wpłaty.
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:25	Intermezzo jeszcze się nie uruchomiło
 compiler	IntermezzoApp/Settings/AdvancedPane.swift:106	Intermezzo nic nie wysyła: zero analityki, zero powiadomień od wydawcy, zero kontaktów z siecią. Cała diagnostyka zostaje na tym Macu.
 compiler	IntermezzoKit/BreakMessage.swift:42	Intermezzo przypomina Ci o przerwach, ale nie walczy z Tobą.\n\n• Mikropauzy co kilkanaście minut — oczy, kark, nadgarstki.\n• Długie przerwy co 45 minut — wstań, przejdź się, napij wody.\n• Reguły — pauza nie wyskoczy w środku spotkania, prezentacji czy filmu.\n• Skróty i adresy intermezzo:// — steruj pauzami z dowolnej aplikacji i automatyzacji.\n\nNajważniejsza zasada: pauza ma być odpoczynkiem od EKRANU, nie zmianą ekranu.
@@ -388,7 +388,7 @@ compiler	IntermezzoApp/Settings/SyncPane.swift:66	Kopia trafia do każdego zazna
 compiler	IntermezzoApp/Settings/AutomationSection.swift:63	Kopiuj
 compiler	IntermezzoApp/Settings/AutomationSection.swift:33	Kopiuj przykład odczytu
 compiler	IntermezzoApp/Settings/AutomationSection.swift:29	Kopiuj ścieżkę
-compiler	IntermezzoApp/Settings/AboutPane.swift:80	Kopiuje do schowka wersję aplikacji i macOS, model Maca, monitory, stan uprawnień i funkcje, które się wycofały, oraz kilka linii dziennika o świetle i multimediach. Bez nazw sieci, tytułów z kalendarza, miejsc i nazwy użytkownika. Nic nie jest wysyłane: wklej to do zgłoszenia na GitHubie.
+compiler	IntermezzoApp/Settings/AboutPane.swift:67	Kopiuje do schowka wersję aplikacji i macOS, model Maca, monitory, stan uprawnień i funkcje, które się wycofały, oraz kilka linii dziennika o świetle i multimediach. Bez nazw sieci, tytułów z kalendarza, miejsc i nazwy użytkownika. Nic nie jest wysyłane: wklej to do zgłoszenia na GitHubie.
 compiler	IntermezzoApp/Settings/MonitorBrightnessControls.swift:24	Korektor (wykresy godzin i pokoju)
 compiler	IntermezzoApp/Settings/LightBrightnessSection.swift:70	Korektor jasności zastępuje teraz przyciemnianie monitorów wieczorem z sekcji BetterDisplay.
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:35	Krótka
@@ -431,7 +431,6 @@ compiler	IntermezzoApp/Settings/GeneralPane.swift:312	Mac nie ma GPS i ustala po
 compiler	IntermezzoApp/Settings/AwakePane.swift:35	Mac nie zaśnie
 compiler	IntermezzoApp/Settings/MonitorBrightnessControls.swift:56	Maksymalnie %lld nit
 compiler	IntermezzoApp/Settings/LocationMapSheet.swift:29	Mapa jest niedostępna, ale współrzędne możesz wpisać ręcznie.
-compiler	IntermezzoApp/Settings/AboutPane.swift:96	Masz najnowszą wersję (%@)
 compiler	IntermezzoApp/Settings/SessionAwareSection.swift:9	Match the break to the session you just finished
 compiler	IntermezzoApp/Settings/RhythmExperimentSection.swift:80	Mean disruptions
 compiler	IntermezzoApp/Settings/RhythmExperimentSection.swift:115	Mean disruptions per pomodoro: %@ %@, %@ %@ (difference %@)
@@ -512,7 +511,6 @@ compiler	IntermezzoApp/Settings/ActionConditionsView.swift:33	Nie podczas spotka
 compiler	IntermezzoApp/Settings/AdvancedPane.swift:85	Nie pozwól uśpić Maca podczas przerwy
 compiler	IntermezzoApp/AI/SettingsAssistantSheet.swift:118	Nie udało się odczytać propozycji. Spróbuj opisać to inaczej.
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:297	Nie udało się odczytać skryptu.
-compiler	IntermezzoApp/Settings/AboutPane.swift:106	Nie udało się sprawdzić: %@
 compiler	IntermezzoApp/Settings/ScriptEditorSheet.swift:310	Nie udało się zapisać pliku testowego.
 compiler	IntermezzoApp/Settings/SyncPane.swift:95	Nie widać jeszcze innych Maców w tym folderze.
 compiler	IntermezzoApp/Settings/LightPane.swift:248	Nie wiem
@@ -534,6 +532,7 @@ compiler	IntermezzoApp/Settings/BreakLookSections.swift:226	None
 compiler	IntermezzoKit/HealthMessages.swift:12	Normalnie mrugamy ok. 15–20 razy na minutę. Przy ekranie spada to do ok. 4–6 na minutę. W jednym z cytowanych badań biurowych: 22/min w spoczynku, 10/min przy książce, 7/min przy ekranie.\n\nLiczy się też jakość: niepełne mrugnięcia słabiej rozprowadzają film łzowy. Częstość spada jeszcze bardziej przy niskim kontraście, małej czcionce i trudnym zadaniu.\n\nCo robić:\n• Co jakiś czas zrób 10 pełnych, wolnych mrugnięć (powieka dotyka powieki).\n• Powiększ tekst i podnieś kontrast, gdy męczysz się przy czytaniu.\n• Włącz w Intermezzo „Przypomnienie o mruganiu” (Przypomnienie błyskiem).\n\nSiła dowodów: w małym badaniu eksploracyjnym (11 osób) niższa częstość mrugania silnie korelowała z nasileniem objawów — to wskazówka, nie dowód.\n\nŹródła: Lapa i in. 2023, Int. J. Environ. Res. Public Health (PMC10001854); Kaur i in. 2022, Ophthalmol. Ther. (PMC9434525).
 compiler	IntermezzoApp/Settings/ProjectSensorsSection.swift:119	Not run: the selected sensor is missing or invalid, or one is already running.
 compiler	IntermezzoApp/Settings/WorkDayEditor.swift:93	Notatka (np. awaria linii 3)
+compiler	IntermezzoApp/Settings/AboutPane.swift:80	Nowe wersje
 compiler	IntermezzoApp/Settings/LightMonitorsSection.swift:29	Nowy monitor od razu dostaje ogólną krzywą. Takie same monitory mają wspólne ustawienia. Ustawienia są pamiętane tylko na tym Macu i wracają, gdy monitor zostanie podłączony ponownie.
 compiler	IntermezzoApp/Settings/ScriptGalleryPane.swift:30	Nowy skrypt…
 compiler	IntermezzoApp/Settings/AppearancePane.swift:69	Oba
@@ -577,8 +576,8 @@ compiler	IntermezzoApp/Settings/StatusPane.swift:50	Orientacyjny próg ryzyka: o
 compiler	IntermezzoApp/Settings/SyncPane.swift:86	Ostatnia synchronizacja
 compiler	IntermezzoApp/Settings/NaturalBreaksSection.swift:20	Ostatnie 7 dni
 compiler	IntermezzoApp/Panel/PomodoroPanelBlock.swift:39	Other
-compiler	IntermezzoApp/Settings/AboutPane.swift:47	Otwórz logi…
-compiler	IntermezzoApp/Settings/AboutPane.swift:102	Otwórz stronę wydania
+compiler	IntermezzoApp/Settings/AboutPane.swift:46	Otwórz logi…
+compiler	IntermezzoApp/Settings/AboutPane.swift:94	Otwórz stronę wydań
 compiler	IntermezzoApp/Settings/FocusRolesView.swift:50	Otwórz ustawienia prywatności
 compiler	IntermezzoApp/Settings/DiagnosticsPane.swift:141	Otwórz: %@
 compiler	IntermezzoApp/Settings/MessagesPane.swift:42	Oznacz wszystkie jako przeczytane
@@ -642,7 +641,6 @@ compiler	IntermezzoApp/AI/SettingsAssistantSheet.swift:72	Pominięte propozycje
 compiler	IntermezzoApp/CursorCountdown.swift:223	Pomiń
 compiler	IntermezzoApp/Settings/StatusPane.swift:58	Pomiń najbliższą
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:242	Pomiń przerwę
-compiler	IntermezzoApp/Settings/AboutPane.swift:103	Pomiń tę wersję
 compiler	IntermezzoApp/Settings/FocusPane.swift:29	Pomodoro Technique
 compiler	IntermezzoApp/Settings/SyncPane.swift:78	Pomodoro i projekty
 compiler	IntermezzoApp/Settings/RhythmExperimentSection.swift:24	Pomodoro mode is off, so the experiment is paused. Your settings stay at the last rhythm until you stop it.
@@ -656,7 +654,7 @@ compiler	IntermezzoApp/Settings/LightPane.swift:77	Pora
 compiler	IntermezzoApp/Settings/LightPane.swift:121	Pora snu
 compiler	IntermezzoApp/Settings/LightPane.swift:184	Pora snu przesunięta o 2,5 godziny: dłuższy wieczór, 2300 K przed snem.
 compiler	IntermezzoApp/Settings/AppearancePane.swift:93	Pory roku
-compiler	IntermezzoApp/Settings/AboutPane.swift:37	Postaw kawę…
+compiler	IntermezzoApp/Settings/AboutPane.swift:36	Postaw kawę…
 compiler	IntermezzoApp/Settings/GeneralPane.swift:325	Postpone next break
 compiler	IntermezzoApp/Settings/AppearancePane.swift:65	Powiadomienia
 compiler	IntermezzoApp/Settings/AutomationSection.swift:39	Powiadomienia systemowe (DistributedNotificationCenter) przy każdej zmianie stanu i przy każdym zdarzeniu; userInfo zawiera event i json. Nazwy i lista zdarzeń są poniżej. Adres intermezzo://state?x-success=<adres> oddaje stan innej aplikacji, np. Skrótom.
@@ -840,12 +838,11 @@ compiler	IntermezzoApp/TextThemes.swift:70	Spleć dłonie za plecami, wypchnij k
 compiler	IntermezzoApp/Settings/BreakStyleSection.swift:25	Spokojny
 compiler	IntermezzoApp/IntermezzoCoordinator.swift:1430	Spotkanie
 compiler	IntermezzoKit/BreakMessage.swift:165	Spotkanie, film, prezentacja?
-compiler	IntermezzoApp/Settings/AboutPane.swift:57	Sprawdzaj raz na dobę, czy jest nowa wersja
-compiler	IntermezzoApp/Settings/AboutPane.swift:94	Sprawdzam…
+compiler	IntermezzoApp/Settings/AboutPane.swift:82	Sprawdzaj codziennie i pytaj
 compiler	IntermezzoApp/Settings/LightPane.swift:281	Sprawdź
 compiler	IntermezzoApp/Settings/FocusRolesView.swift:55	Sprawdź ponownie
 compiler	IntermezzoApp/Settings/AIPane.swift:85	Sprawdź połączenie
-compiler	IntermezzoApp/Settings/AboutPane.swift:61	Sprawdź teraz
+compiler	IntermezzoApp/Settings/AboutPane.swift:86	Sprawdź teraz
 compiler	IntermezzoKit/HealthMessages.swift:226	Spójrz na licznik czasu przy ekranie w Statusie. Dłuższa przerwa pomoże.
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:125	Stan
 compiler	IntermezzoApp/Intents/IntermezzoIntents.swift:70	Stan Intermezzo
@@ -889,6 +886,7 @@ compiler	IntermezzoApp/Settings/MessagesPane.swift:38	Szukaj wiadomości…
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:13	Szyba i pogoda
 compiler	IntermezzoApp/Settings/AppearancePane.swift:30	Słońce
 compiler	IntermezzoApp/BreakOverlay.swift:529	TIME FOR A BREAK
+compiler	IntermezzoApp/Settings/AboutPane.swift:96	Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.
 compiler	IntermezzoApp/Settings/WorkLogPane.swift:209	Tabela dni
 compiler	IntermezzoApp/Settings/LightPane.swift:254	Tak samo jak wyżej
 compiler	IntermezzoApp/Settings/ExercisesPane.swift:57	Take a moment. Breathe. Reset.
@@ -954,6 +952,7 @@ compiler	IntermezzoApp/Settings/BreakStyleSection.swift:19	Twarda
 compiler	IntermezzoApp/Settings/AwakePane.swift:47	Tylko Mac (ekran może zgasnąć)
 compiler	IntermezzoApp/Settings/ActionConditionsView.swift:34	Tylko gdy ekran nie jest zablokowany
 compiler	IntermezzoApp/Settings/AppearancePane.swift:79	Tylko gdy macOS schowa ikonę (auto)
+compiler	IntermezzoApp/Settings/AboutPane.swift:81	Tylko gdy sprawdzę sam
 compiler	IntermezzoApp/Settings/CalendarRulesView.swift:77	Tylko jako zajęty
 compiler	IntermezzoApp/Settings/ActionConditionsView.swift:31	Tylko poza strefą pracy
 compiler	IntermezzoApp/Settings/BreakStyleSection.swift:34	Tylko przypominaj, bez przerwy na ekranie
@@ -974,7 +973,7 @@ compiler	IntermezzoApp/Panel/MenuBarPanelView.swift:136	Ustawienia
 compiler	IntermezzoKit/HealthMessages.swift:104	Ustawienia ekranu
 compiler	IntermezzoApp/Settings/LightPane.swift:339	Ustawienia miejsca pracy…
 compiler	IntermezzoApp/Settings/GeneralPane.swift:297	Ustawienia pozycji do pogody i słońca…
-compiler	IntermezzoApp/Settings/AboutPane.swift:50	Ustawienia systemowe…
+compiler	IntermezzoApp/Settings/AboutPane.swift:49	Ustawienia systemowe…
 compiler	IntermezzoApp/Settings/SyncPane.swift:21	Ustawienia, rejestr pracy, historia przerw i Pomodoro trafiają do wybranych folderów w chmurze. Inne Twoje Maki czytają je stamtąd, a nowy lub przeinstalowany Mac po włączeniu tej opcji z tym samym folderem odzyska wszystko sam. Każdy Mac zapisuje tylko własny plik, więc chmura nigdy nie scala jednej bazy z dwóch miejsc.
 compiler	IntermezzoApp/Settings/ScriptGalleryPane.swift:66	Usunąć skrypt?
 compiler	IntermezzoApp/Settings/LightMonitorsSection.swift:24	Usuń
@@ -992,7 +991,7 @@ compiler	IntermezzoApp/Settings/GeneralPane.swift:240	VPN from list connected: %
 compiler	IntermezzoApp/Settings/GeneralPane.swift:235	VPN names (comma separated), e.g. work
 compiler	IntermezzoApp/Settings/GeneralPane.swift:232	VPN: active only while a VPN from the list is connected
 compiler	IntermezzoApp/Settings/GeneralPane.swift:176	Vacation mode — pause everything for N days
-compiler	IntermezzoApp/Settings/AboutPane.swift:24	Version %@ — break reminder for macOS
+compiler	IntermezzoApp/Settings/AboutPane.swift:23	Version %@ — break reminder for macOS
 compiler	IntermezzoApp/Settings/BreakLookSections.swift:114	Vertical offset %lld%% — positive moves text up, away from the Dock
 compiler	IntermezzoApp/Settings/GeneralPane.swift:198	Video detection: pause when watching video
 compiler	IntermezzoApp/Settings/RhythmExperimentSection.swift:80	Voided
@@ -1059,7 +1058,7 @@ compiler	IntermezzoApp/Settings/GeneralPane.swift:128	Working Hours
 compiler	IntermezzoApp/Settings/LightPane.swift:333	Wpisz szerokość i długość oddzielone przecinkiem, np. 52.4, 22
 compiler	IntermezzoApp/Settings/LocationMapSheet.swift:77	Wschód %@, zachód %@ (czas Maca).
 compiler	IntermezzoApp/Settings/LightPane.swift:80	Wschód słońca
-compiler	IntermezzoApp/Settings/AboutPane.swift:33	Wsparcie
+compiler	IntermezzoApp/Settings/AboutPane.swift:32	Wsparcie
 compiler	IntermezzoApp/Settings/AppearancePane.swift:39	Wspólny motyw dla panelu paska menu, powiadomień, pastylki i tego okna.
 compiler	IntermezzoApp/Settings/LightPane.swift:324	Współrzędne
 compiler	IntermezzoApp/Settings/LightPane.swift:145	Wstaję o
@@ -1453,7 +1452,7 @@ runtime	-	Historia przerw, passa i eksport
 runtime	-	Ignoruj
 runtime	-	Ignoruj naturalną pauzę
 runtime	-	Input Monitoring
-runtime	-	Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo.
+runtime	-	Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.
 runtime	-	Jasna stal z połyskiem
 runtime	-	Jazda
 runtime	-	Kalendarz (tekst w wydarzeniu)
@@ -1552,6 +1551,7 @@ runtime	-	Podgląd sceny
 runtime	-	Podgląd/Skim/App Books na pierwszym planie: wpatrujesz się w ekran, ale nie ruszasz myszką — Intermezzo nie powinien traktować tego jako naturalnej przerwy, a przerwy oddelegować na po przeczytaniu rozdziału.
 runtime	-	Podpłóń się na biurku na prostych rękach, zaokrąglij plecy w górę na wydechu, na wdechu lekko pogłęb lordozę. 5 powtórzeń.
 runtime	-	Pokazuje przypomnienie błyskiem ekranu
+runtime	-	Pokaż szczegóły
 runtime	-	Polskie przepisy o stanowiskach z monitorami (za CIOP-PIB, Kamińska 2016)
 runtime	-	Pomija bieżącą lub najbliższą przerwę
 runtime	-	Popatrz przez okno
@@ -1756,7 +1756,6 @@ runtime	-	Zdalny serwer musi mieć adres zaczynający się od https://.
 runtime	-	Zeruje cykl i liczy do następnej przerwy od nowa
 runtime	-	Znajdź za oknem trzy obiekty: bliski, średni i daleki. Patrz na każdy po 7 sekund, bez mrużenia oczu.
 runtime	-	Znaleziono drugą kopię Intermezzo
-runtime	-	Zobacz
 runtime	-	Zostaw tylko jedną (sprawdź też Kosz).
 runtime	-	Zresetuj przerwy
 runtime	-	Zrobiłem przerwę
@@ -1787,7 +1786,6 @@ runtime	-	kawa
 runtime	-	krótka przerwa byłaby dłuższa niż długa
 runtime	-	ktoś ogląda Twój ekran (usługa macOS działa tylko podczas połączenia)
 runtime	-	nie wstrzymano
-runtime	-	nieoczekiwana odpowiedź GitHub
 runtime	-	nieznane ustawienie
 runtime	-	odłożona
 runtime	-	oglądasz wideo

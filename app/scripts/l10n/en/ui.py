@@ -765,32 +765,28 @@ STRINGS = {
         "Intermezzo is free and stays free. No feature depends on a donation.",
     "Aktualizacje":
         "Updates",
-    "Sprawdzaj raz na dobę, czy jest nowa wersja":
-        "Check once a day for a new version",
+    "Nowe wersje":
+        "New versions",
+    "Tylko gdy sprawdzę sam":
+        "Only when I check",
+    "Sprawdzaj codziennie i pytaj":
+        "Check daily and ask",
+    "Instaluj automatycznie":
+        "Install automatically",
     "Sprawdź teraz":
         "Check now",
-    "Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań.":
-        "The app asks GitHub for the newest release with a plain HTTPS request, with no identifier and nothing about your Mac (GitHub sees your IP address). It downloads and installs nothing: you get the new version yourself from the releases page.",
-    "Sprawdzam…":
-        "Checking…",
-    "Masz najnowszą wersję (%@)":
-        "You have the latest version (%@)",
-    "Dostępna wersja %@":
-        "Version %@ is available",
-    "Otwórz stronę wydania":
-        "Open the release page",
-    "Pomiń tę wersję":
-        "Skip this version",
-    "Nie udało się sprawdzić: %@":
-        "Could not check: %@",
-    "nieoczekiwana odpowiedź GitHub":
-        "unexpected answer from GitHub",
+    "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.":
+        "The app fetches the description of the newest release from GitHub, with no identifier and nothing about your Mac (GitHub sees your IP address). A new version is installed only if its signature matches the key built into the app and Apple has notarised it. In automatic mode it is installed when Intermezzo quits.",
+    "Otwórz stronę wydań":
+        "Open the releases page",
+    "Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.":
+        "This build has no key to verify the signature of updates, so it does not update itself. Get the new version from the releases page.",
     "Dostępna nowa wersja":
         "A new version is available",
-    "Intermezzo %@ czeka na stronie wydań. Nic nie jest pobierane ani instalowane samo.":
-        "Intermezzo %@ is waiting on the releases page. Nothing is downloaded or installed by itself.",
-    "Zobacz":
-        "View",
+    "Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.":
+        "Intermezzo %@ is ready to install. You will see what changed before anything is downloaded.",
+    "Pokaż szczegóły":
+        "Show details",
     "Automatyzacja: stan i zdarzenia":
         "Automation: state and events",
     "Publikuj stan i zdarzenia dla innych programów":

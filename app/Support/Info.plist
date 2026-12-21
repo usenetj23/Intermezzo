@@ -56,5 +56,17 @@
 	<string>Intermezzo uses your location for two things only: current weather for the break background (one anonymous request to api.open-meteo.com every 15 minutes) and, if you turn on the work log, the names of nearby Wi-Fi networks, which macOS reveals only to apps with location access. Nothing is stored or sent elsewhere.</string>
 	<key>NSSupportsAutomaticTermination</key>
 	<false/>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/usenetj23/Intermezzo/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>u5pY5+FquivNjHgXPzeT36AQ7Y2GvG7HZsIiMBbw1RA=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

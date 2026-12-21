@@ -12,8 +12,7 @@ struct AboutPane: View {
     private static let donationPage = URL(string: "https://github.com/sponsors/usenetj23")!
 
     @State private var copied = false
-    @ObservedObject private var updates = UpdateChecker.shared
-    @AppStorage(UpdateKeys.enabled) private var checkUpdates = false
+    @ObservedObject private var updates = AppUpdater.shared
 
     var body: some View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1"
@@ -54,19 +53,7 @@ struct AboutPane: View {
             .controlSize(.small)
             Divider().frame(width: 260).padding(.top, 8)
             Text("Aktualizacje").font(.headline)
-            Toggle("Sprawdzaj raz na dobę, czy jest nowa wersja", isOn: $checkUpdates).settingsAnchor("about-sprawdzaj-raz-na-dobe-czy-jest-nowa")
-                .toggleStyle(.switch)
-                .fixedSize()
-            HStack(spacing: 10) {
-                Button("Sprawdź teraz") { Task { await updates.check(manual: true) } }.settingsAnchor("about-sprawdz-teraz")
-                    .disabled(updates.state == .checking)
-                updateStatus
-            }
-            .controlSize(.small)
-            Text("Aplikacja pyta GitHub o najnowsze wydanie zwykłym zapytaniem HTTPS, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Niczego nie pobiera ani nie instaluje: nową wersję pobierasz sam ze strony wydań.")
-                .settingsNote().settingsAnchor("about-aplikacja-pyta-github-o-najnowsze-wy")
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
+            updateControls
             Button {
                 DiagnosticsCollector.copyToPasteboard {
                     copied = true
@@ -85,27 +72,31 @@ struct AboutPane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    private static let releasesPage = URL(string: "https://github.com/usenetj23/Intermezzo/releases")!
+
     @ViewBuilder
-    private var updateStatus: some View {
-        switch updates.state {
-        case .idle:
-            EmptyView()
-        case .checking:
-            Text("Sprawdzam…").foregroundStyle(.secondary)
-        case .upToDate(let version):
-            Label("Masz najnowszą wersję (\(version))", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
-        case .available(let release):
-            HStack(spacing: 8) {
-                Label("Dostępna wersja \(release.version.description)", systemImage: "arrow.down.circle.fill")
-                    .foregroundStyle(.orange)
-                Button("Otwórz stronę wydania") { updates.open(release) }.settingsAnchor("about-otworz-strone-wydania")
-                Button("Pomiń tę wersję") { updates.skip(release) }.settingsAnchor("about-pomin-te-wersje")
-            }
-        case .failed(let reason):
-            Label("Nie udało się sprawdzić: \(reason)", systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .lineLimit(2)
+    private var updateControls: some View {
+        if updates.isAvailable {
+            Picker("Nowe wersje", selection: Binding(get: { updates.mode }, set: { updates.setMode($0) })) {
+                Text("Tylko gdy sprawdzę sam").tag(UpdateMode.off)
+                Text("Sprawdzaj codziennie i pytaj").tag(UpdateMode.notify)
+                Text("Instaluj automatycznie").tag(UpdateMode.install)
+            }.settingsAnchor("about-nowe-wersje")
+            .fixedSize()
+            Button("Sprawdź teraz") { updates.checkNow() }.settingsAnchor("about-sprawdz-teraz")
+                .disabled(!updates.canCheck)
+                .controlSize(.small)
+            Text("Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.")
+                .settingsNote().settingsAnchor("about-aplikacja-pobiera-z-githuba-opis-naj")
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+        } else {
+            Button("Otwórz stronę wydań") { NSWorkspace.shared.open(Self.releasesPage) }.settingsAnchor("about-otworz-strone-wydan")
+                .controlSize(.small)
+            Text("Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.")
+                .settingsNote().settingsAnchor("about-ta-kompilacja-nie-ma-klucza-do-spra")
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
         }
     }
 }

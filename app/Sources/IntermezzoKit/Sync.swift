@@ -9,7 +9,8 @@ import Foundation
 /// on one machine: window geometry, permissions, migrations, file paths, daily counters, debug flags.
 public enum SyncPolicy {
     private static let localPrefixes = ["NS", "com_apple_", "Apple", "permissionAsked", "sync", "fx",
-                                        "screenTime", "last", "legacy", "betterDisplay", "lightMonitors", "ai"]
+                                        "screenTime", "last", "legacy", "betterDisplay", "lightMonitors", "ai",
+                                        "SU"]  // Sparkle: each Mac decides whether it updates itself
     private static let localKeys: Set<String> = [
         "pomodoroLedger",      // merged separately (see PomodoroLedger.merged)
         "autostart",           // the login item is registered per Mac

@@ -46,6 +46,20 @@ for lproj in "$CONFIG_DIR"/*.lproj; do
 done
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
+# Sparkle (aktualizacje): framework z artefaktu SwiftPM do Contents/Frameworks (rpath ustawia Package.swift).
+# Usługi XPC są potrzebne tylko aplikacjom w sandboksie; bez nich podpis wydania to cztery kroki (docs/NOTARIZATION.md).
+SPARKLE="$SCRATCH/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
+if [[ ! -d "$SPARKLE" ]]; then
+  echo "BŁĄD: brak $SPARKLE — swift build powinien był go pobrać" >&2
+  exit 1
+fi
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$SPARKLE" "$APP/Contents/Frameworks/Sparkle.framework"
+rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" \
+       "$APP/Contents/Frameworks/Sparkle.framework/XPCServices"
+# Licencja MIT wymaga dołączenia noty do każdej kopii.
+cp "$SCRATCH/artifacts/sparkle/Sparkle/LICENSE" "$APP/Contents/Resources/Sparkle-LICENSE.txt"
+
 # Akcje Intermezzo w aplikacji Skróty: SwiftPM nie generuje Metadata.appintents, więc robi to osobny skrypt
 # (miękko: bez metadanych aplikacja działa, tylko Skróty nie widzą jej akcji).
 echo "==> metadane App Intents"
@@ -67,7 +81,12 @@ xattr -cr "$APP" 2>/dev/null || true
 # identyfikatorze pakietu przeżywa przebudowy. Kompromis: każdy podpisany
 # ad-hoc program o tym samym identyfikatorze dziedziczy zgody (maszyna lokalna).
 BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")"
-codesign --force --deep -s - -r="designated => identifier \"$BUNDLE_ID\"" "$APP"
+# Sparkle od środka na zewnątrz, bez --deep (kolejność jak w dokumentacji Sparkle i w docs/NOTARIZATION.md).
+FW="$APP/Contents/Frameworks/Sparkle.framework"
+codesign --force -s - "$FW/Versions/B/Autoupdate"
+codesign --force -s - "$FW/Versions/B/Updater.app"
+codesign --force -s - "$FW"
+codesign --force -s - -r="designated => identifier \"$BUNDLE_ID\"" "$APP"
 codesign --verify --strict "$APP"
 codesign -d -r- "$APP" 2>&1 | grep designated
 codesign -dv "$APP" 2>&1 | head -3
