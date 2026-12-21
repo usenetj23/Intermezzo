@@ -72,7 +72,8 @@ struct IntermezzoStateEntity: AppEntity {
 
     var id: String { "current" }
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "Stan Intermezzo", subtitle: "\(timer.rawValue)")
+        // The localized case name, not the raw value ("running"), which no one should read in Shortcuts.
+        DisplayRepresentation(title: "Stan Intermezzo", subtitle: TimerStateOption.caseDisplayRepresentations[timer]?.title)
     }
 
     @Property(title: "Timer") var timer: TimerStateOption
