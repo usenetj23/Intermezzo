@@ -113,14 +113,17 @@ extension PomodoroLedger {
 
     /// Renames a project and rewrites tasks, records and the running pomodoro.
     /// `nil` when the name is blank or taken by another project (ignoring case).
-    public func renamingProject(id: UUID, to name: String) -> PomodoroLedger? {
+    public func renamingProject(id: UUID, to name: String, at date: Date = Date()) -> PomodoroLedger? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let index = projects.firstIndex(where: { $0.id == id }) else { return nil }
         if let clash = project(named: trimmed), clash.id != id { return nil }
         let old = projects[index].name
         var copy = self
         copy.projects[index].name = trimmed
-        for i in copy.tasks.indices where Self.sameName(copy.tasks[i].project, old) { copy.tasks[i].project = trimmed }
+        for i in copy.tasks.indices where Self.sameName(copy.tasks[i].project, old) {
+            copy.tasks[i].project = trimmed
+            copy.tasks[i].modifiedAt = date
+        }
         for i in copy.records.indices where Self.sameName(copy.records[i].project, old) { copy.records[i].project = trimmed }
         if var run = copy.current, Self.sameName(run.project, old) {
             run.project = trimmed

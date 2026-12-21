@@ -128,6 +128,10 @@ final class WorkDetector: NSObject, ObservableObject, CLLocationManagerDelegate 
             probeEnvironment()
         }
         if geoEnabled {
+            // No fresh fix (asleep, no Wi-Fi to locate by, Location off): the Mac is no longer known to be there.
+            if geoMatch, !locationAuthorized || GeofencePolicy.isStale(fixTakenAt: lastFix?.timestamp, now: now) {
+                geoMatch = false
+            }
             if !locationAuthorized && !geoAsked { requestLocationAccess() }
             if locationAuthorized, geoCenter != nil,
                now.timeIntervalSince(lastGeoRequest) > 150 {
@@ -317,6 +321,7 @@ final class WorkDetector: NSObject, ObservableObject, CLLocationManagerDelegate 
     func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
         DispatchQueue.main.async {
             self.locationAuthorized = PermissionCenter.location(status) == .granted
+            if !self.locationAuthorized { self.geoMatch = false }
         }
     }
 
@@ -330,12 +335,14 @@ final class WorkDetector: NSObject, ObservableObject, CLLocationManagerDelegate 
         let from = CLLocation(latitude: center.latitude, longitude: center.longitude)
         let dist = loc.distance(from: from)
         geoDistanceM = dist
-        geoMatch = dist <= geoRadiusMeters
+        geoMatch = GeofencePolicy.matches(distance: dist, horizontalAccuracy: loc.horizontalAccuracy,
+                                          fixTakenAt: loc.timestamp, now: Date(), radius: geoRadiusMeters)
         deliverPending(loc)
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        // Bez lokalizacji — activator po prostu nie matchinguje; zero crashy.
+        // No location: the place does not match (an old match must not keep counting as office time).
+        DispatchQueue.main.async { self.geoMatch = false }
     }
 
     private func deliverPending(_ loc: CLLocation) {

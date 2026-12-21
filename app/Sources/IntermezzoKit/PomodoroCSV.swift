@@ -25,7 +25,7 @@ public enum PomodoroCSV {
                 }
                 let fields = [
                     dayFmt.string(from: r.date), timeFmt.string(from: r.startedAt), timeFmt.string(from: r.date),
-                    r.project, project?.client ?? "", r.taskTitle,
+                    CSVCell.text(r.project), CSVCell.text(project?.client ?? ""), CSVCell.text(r.taskTitle),
                     String(r.minutes), String(format: "%.1f", Double(r.actualSeconds) / 60),
                     String(r.internalInterruptions), String(r.externalInterruptions), String(r.appSwitches),
                     (project?.billable ?? false) ? "true" : "false", amount, currency,

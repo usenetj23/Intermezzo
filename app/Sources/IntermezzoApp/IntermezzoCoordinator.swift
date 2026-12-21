@@ -1339,8 +1339,10 @@ final class BreakCoordinator: ObservableObject {
 
     func refreshUI(now: Date, config: BreakConfig) {
         var isWorking = false
+        var isPaused = false
         if case .working = engine.state { isWorking = true }
-        PomodoroController.shared.reconcile(isWorking: isWorking, minutes: config.cycleMinutes, now: now)
+        if case .paused = engine.state { isPaused = true }
+        PomodoroController.shared.reconcile(isWorking: isWorking, isPaused: isPaused, minutes: config.cycleMinutes, now: now)
         // SwiftData query at most every 10 s — the number only moves when a
         // break actually completes; per-tick queries were pure CPU noise.
         if now.timeIntervalSince(lastStatsRefresh) >= 10 {

@@ -210,8 +210,8 @@ public enum WorkLog {
         let time = formatter("HH:mm", calendar)
         var lines = [csvHeader]
         for d in days {
-            let notes = d.notes.joined(separator: " | ").replacingOccurrences(of: ";", with: ",")
-                .replacingOccurrences(of: "\n", with: " ")
+            let notes = CSVCell.text(d.notes.joined(separator: " | ").replacingOccurrences(of: ";", with: ",")
+                .replacingOccurrences(of: "\n", with: " "))
             lines.append([date.string(from: d.day), time.string(from: d.first), time.string(from: d.last),
                           hm(d.worked), hm(d.office), hm(d.remote), hm(d.inHours), hm(d.overtime),
                           hm(d.billableOvertime), hm(d.remoteOvertime), hm(d.billableRemoteOvertime),

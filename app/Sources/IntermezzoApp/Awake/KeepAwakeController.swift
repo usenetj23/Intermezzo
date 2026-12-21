@@ -138,8 +138,11 @@ final class KeepAwakeController: ObservableObject {
             }
         }
 
+        let run = PomodoroController.shared.ledger.current
         if defaults.bool(forKey: AwakeKeys.withFocus), PomodoroController.shared.isEnabled,
-           PomodoroController.shared.ledger.current != nil,
+           FocusAwakePolicy.holds(
+               runActive: run != nil, runPaused: run?.isPaused == true,
+               idleSeconds: CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: CGEventType(rawValue: ~0)!)),
            let level = KeepAwakePolicy.automatic(wanted: .system, safety: safety, power: power) {
             levels.append(level)
             sources.append(String(localized: "trwa sesja skupienia"))

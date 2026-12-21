@@ -10,15 +10,18 @@ public struct PomodoroTask: Codable, Equatable, Identifiable, Sendable {
     public var isFinished: Bool
     /// Free-text project name ("" = none); reports group by it.
     public var project: String
+    /// Last edit on any Mac: sync keeps the newer version of each task (nil in data from before 1.46).
+    public var modifiedAt: Date?
 
     public init(id: UUID = UUID(), title: String, estimate: Int, done: Int = 0,
-                isFinished: Bool = false, project: String = "") {
+                isFinished: Bool = false, project: String = "", modifiedAt: Date? = nil) {
         self.id = id
         self.title = title
         self.estimate = estimate
         self.done = done
         self.isFinished = isFinished
         self.project = project
+        self.modifiedAt = modifiedAt
     }
 
     // Data saved before `project` existed must keep loading.
@@ -30,7 +33,14 @@ public struct PomodoroTask: Codable, Equatable, Identifiable, Sendable {
         done = try c.decodeIfPresent(Int.self, forKey: .done) ?? 0
         isFinished = try c.decodeIfPresent(Bool.self, forKey: .isFinished) ?? false
         project = try c.decodeIfPresent(String.self, forKey: .project) ?? ""
+        modifiedAt = try c.decodeIfPresent(Date.self, forKey: .modifiedAt)
     }
+}
+
+/// A task removed on some Mac, so sync does not bring it back from another one.
+public struct PomodoroTaskRemoval: Codable, Equatable, Sendable {
+    public let id: UUID
+    public let at: Date
 }
 
 public enum PomodoroInterruption: String, Codable, Sendable {
@@ -53,6 +63,17 @@ public struct PomodoroRun: Codable, Equatable, Sendable {
     public var appSwitches = 0
     /// Seconds with keyboard/mouse activity.
     public var activeSeconds = 0
+    /// Time the break timer stood still during this pomodoro (meeting, away, paused): not worked, not billed.
+    public var pausedSeconds = 0
+    public var pausedSince: Date?
+
+    public var isPaused: Bool { pausedSince != nil }
+
+    /// Seconds actually worked from the start until `date`.
+    public func workedSeconds(until date: Date) -> Int {
+        let open = pausedSince.map { max(0, date.timeIntervalSince($0)) } ?? 0
+        return max(0, Int(date.timeIntervalSince(startedAt) - Double(pausedSeconds) - open))
+    }
 
     init(taskID: UUID?, taskTitle: String, minutes: Int, startedAt: Date, project: String) {
         self.taskID = taskID
@@ -73,6 +94,8 @@ public struct PomodoroRun: Codable, Equatable, Sendable {
         externalInterruptions = try c.decodeIfPresent(Int.self, forKey: .externalInterruptions) ?? 0
         appSwitches = try c.decodeIfPresent(Int.self, forKey: .appSwitches) ?? 0
         activeSeconds = try c.decodeIfPresent(Int.self, forKey: .activeSeconds) ?? 0
+        pausedSeconds = try c.decodeIfPresent(Int.self, forKey: .pausedSeconds) ?? 0
+        pausedSince = try c.decodeIfPresent(Date.self, forKey: .pausedSince)
     }
 }
 
@@ -152,13 +175,18 @@ public struct PomodoroHourStat: Equatable, Sendable {
 /// only when completed, an abandoned one is voided. All operations return a
 /// new value.
 public struct PomodoroLedger: Codable, Equatable, Sendable {
-    public static let maxRecords = 500
+    /// About a year and a half at eight pomodoros a day; older ones are dropped and `historyStartsAt` says so.
+    public static let maxRecords = 4000
+    private static let maxRemovals = 500
 
     public internal(set) var tasks: [PomodoroTask] = []
     public internal(set) var records: [PomodoroRecord] = []
     public private(set) var voided: [Date] = []
     public internal(set) var current: PomodoroRun?
     public internal(set) var projects: [PomodoroProject] = []
+    public private(set) var removedTasks: [PomodoroTaskRemoval] = []
+    /// Set once older pomodoros were dropped: reports before this date are incomplete.
+    public private(set) var historyStartsAt: Date?
 
     public init() {}
 
@@ -170,17 +198,19 @@ public struct PomodoroLedger: Codable, Equatable, Sendable {
         voided = try c.decodeIfPresent([Date].self, forKey: .voided) ?? []
         current = try c.decodeIfPresent(PomodoroRun.self, forKey: .current)
         projects = try c.decodeIfPresent([PomodoroProject].self, forKey: .projects) ?? []
+        removedTasks = try c.decodeIfPresent([PomodoroTaskRemoval].self, forKey: .removedTasks) ?? []
+        historyStartsAt = try c.decodeIfPresent(Date.self, forKey: .historyStartsAt)
     }
 
     // MARK: - Plan
 
-    public func addingTask(title: String, estimate: Int, project: String = "") -> PomodoroLedger {
+    public func addingTask(title: String, estimate: Int, project: String = "", at date: Date = Date()) -> PomodoroLedger {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return self }
         var copy = self
         let typedName = project.trimmingCharacters(in: .whitespacesAndNewlines)
         let projectName = self.project(named: typedName)?.name ?? typedName   // keep the stored spelling
-        copy.tasks.append(PomodoroTask(title: trimmed, estimate: max(1, estimate), project: projectName))
+        copy.tasks.append(PomodoroTask(title: trimmed, estimate: max(1, estimate), project: projectName, modifiedAt: date))
         return Self.backfillingProjects(copy)
     }
 
@@ -190,28 +220,34 @@ public struct PomodoroLedger: Codable, Equatable, Sendable {
         return counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
     }
 
-    public func removingTask(_ id: UUID) -> PomodoroLedger {
+    public func removingTask(_ id: UUID, at date: Date = Date()) -> PomodoroLedger {
         var copy = self
         copy.tasks.removeAll { $0.id == id }
+        copy.removedTasks = Array((copy.removedTasks.filter { $0.id != id } + [PomodoroTaskRemoval(id: id, at: date)])
+            .suffix(Self.maxRemovals))
         return copy
     }
 
     /// Sets the project of an unfinished task that has none yet (never overrides a
     /// choice) and of the running pomodoro for that task. Only ACTIVE projects
     /// are accepted, stored with their canonical spelling. Otherwise unchanged.
-    public func assigningProject(_ name: String, toTask id: UUID) -> PomodoroLedger {
+    public func assigningProject(_ name: String, toTask id: UUID, at date: Date = Date()) -> PomodoroLedger {
         guard let canonical = activeProjectName(name),
               let i = tasks.firstIndex(where: { $0.id == id && !$0.isFinished && $0.project.isEmpty })
         else { return self }
         var copy = self
         copy.tasks[i].project = canonical
+        copy.tasks[i].modifiedAt = date
         if copy.current?.taskID == id, copy.current?.project.isEmpty == true { copy.current?.project = canonical }
         return copy
     }
 
-    public func finishingTask(_ id: UUID) -> PomodoroLedger {
+    public func finishingTask(_ id: UUID, at date: Date = Date()) -> PomodoroLedger {
         var copy = self
-        if let i = copy.tasks.firstIndex(where: { $0.id == id }) { copy.tasks[i].isFinished = true }
+        if let i = copy.tasks.firstIndex(where: { $0.id == id }) {
+            copy.tasks[i].isFinished = true
+            copy.tasks[i].modifiedAt = date
+        }
         return copy
     }
 
@@ -224,6 +260,30 @@ public struct PomodoroLedger: Codable, Equatable, Sendable {
         copy.current = PomodoroRun(taskID: taskID, taskTitle: task?.title ?? "", minutes: minutes,
                                    startedAt: date, project: task?.project ?? "")
         return copy
+    }
+
+    /// The break timer stopped (meeting, away, paused): the time until `resuming` is not worked.
+    public func pausing(at date: Date) -> PomodoroLedger {
+        guard var run = current, run.pausedSince == nil else { return self }
+        run.pausedSince = date
+        var copy = self
+        copy.current = run
+        return copy
+    }
+
+    public func resuming(at date: Date) -> PomodoroLedger {
+        guard var run = current, let since = run.pausedSince else { return self }
+        run.pausedSeconds += max(0, Int(date.timeIntervalSince(since)))
+        run.pausedSince = nil
+        var copy = self
+        copy.current = run
+        return copy
+    }
+
+    /// At launch: a pomodoro still marked as running was cut off by quitting or a restart. It is voided, as an
+    /// interrupted pomodoro is in the technique, and the hours the app was not running are never billed.
+    public func voidingInterruptedRun(at date: Date) -> PomodoroLedger {
+        current == nil ? self : voiding(at: date)
     }
 
     public func recordingInterruption(_ kind: PomodoroInterruption) -> PomodoroLedger {
@@ -254,15 +314,22 @@ public struct PomodoroLedger: Codable, Equatable, Sendable {
         copy.records.append(PomodoroRecord(
             date: date, startedAt: run.startedAt, taskID: run.taskID, taskTitle: run.taskTitle,
             project: run.project, minutes: run.minutes,
-            actualSeconds: max(0, Int(date.timeIntervalSince(run.startedAt))),
+            actualSeconds: run.workedSeconds(until: date),
             internalInterruptions: run.internalInterruptions,
             externalInterruptions: run.externalInterruptions,
             appSwitches: run.appSwitches, activeSeconds: run.activeSeconds))
         if let id = run.taskID, let i = copy.tasks.firstIndex(where: { $0.id == id }) {
             copy.tasks[i].done += 1
+            copy.tasks[i].modifiedAt = date
         }
-        if copy.records.count > Self.maxRecords { copy.records.removeFirst(copy.records.count - Self.maxRecords) }
+        copy.trimRecords()
         return copy
+    }
+
+    private mutating func trimRecords() {
+        guard records.count > Self.maxRecords else { return }
+        records.removeFirst(records.count - Self.maxRecords)
+        historyStartsAt = records.first?.date
     }
 
     public func voiding(at date: Date) -> PomodoroLedger {
@@ -397,18 +464,62 @@ extension PomodoroLedger {
 
 extension PomodoroLedger {
     /// Another Mac's ledger folded into this one: finished pomodoros and voided ones add up (one per
-    /// start time), the plan (tasks, projects) comes from whichever ledger changed last, and a
-    /// pomodoro running here keeps running.
+    /// start time); tasks are merged one by one (the newer edit of each wins, a removal stays removed, pomodoros
+    /// done on either Mac count); projects come from whichever ledger changed last; a pomodoro running here keeps
+    /// running.
     public func merged(with other: PomodoroLedger, otherIsNewer: Bool) -> PomodoroLedger {
         var next = self
         var byStart: [Date: PomodoroRecord] = [:]
         for r in records + other.records where byStart[r.startedAt] == nil { byStart[r.startedAt] = r }
-        next.records = Array(byStart.values.sorted { $0.startedAt < $1.startedAt }.suffix(Self.maxRecords))
+        next.records = byStart.values.sorted { $0.startedAt < $1.startedAt }
+        next.historyStartsAt = [historyStartsAt, other.historyStartsAt].compactMap { $0 }.max()
+        next.trimRecords()
         next.voided = Array(Set(voided + other.voided)).sorted()
+        next.removedTasks = Self.mergedRemovals(removedTasks, other.removedTasks)
+        next.tasks = Self.mergedTasks(tasks, other.tasks, removals: next.removedTasks, records: next.records)
         if otherIsNewer {
-            next.tasks = other.tasks
             next.projects = other.projects
         }
         return next
+    }
+
+    private static func mergedRemovals(_ a: [PomodoroTaskRemoval], _ b: [PomodoroTaskRemoval]) -> [PomodoroTaskRemoval] {
+        var latest: [UUID: Date] = [:]
+        for r in a + b { latest[r.id] = max(latest[r.id] ?? .distantPast, r.at) }
+        return Array(latest.map { PomodoroTaskRemoval(id: $0.key, at: $0.value) }
+            .sorted { $0.at < $1.at }.suffix(maxRemovals))
+    }
+
+    private static func mergedTasks(_ mine: [PomodoroTask], _ theirs: [PomodoroTask],
+                                    removals: [PomodoroTaskRemoval], records: [PomodoroRecord]) -> [PomodoroTask] {
+        let theirsByID = Dictionary(theirs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let removedAt = Dictionary(removals.map { ($0.id, $0.at) }, uniquingKeysWith: max)
+        let doneInRecords = Dictionary(grouping: records.compactMap(\.taskID), by: { $0 }).mapValues(\.count)
+        let order = mine.map(\.id) + theirs.map(\.id).filter { id in !mine.contains { $0.id == id } }
+        let mineByID = Dictionary(mine.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return order.compactMap { id -> PomodoroTask? in
+            let a = mineByID[id], b = theirsByID[id]
+            guard var task = Self.newer(a, b) else { return nil }
+            if let removed = removedAt[id], removed >= (task.modifiedAt ?? .distantPast) { return nil }
+            task.done = max(a?.done ?? 0, b?.done ?? 0, doneInRecords[id] ?? 0)
+            return task
+        }
+    }
+
+    /// The later edit; on a tie (or no dates) this Mac's version.
+    private static func newer(_ a: PomodoroTask?, _ b: PomodoroTask?) -> PomodoroTask? {
+        guard let a else { return b }
+        guard let b else { return a }
+        return (b.modifiedAt ?? .distantPast) > (a.modifiedAt ?? .distantPast) ? b : a
+    }
+}
+
+/// "Keep the Mac awake during a focus session": only while someone is working in it. A paused pomodoro (meeting,
+/// away, Pause All) or a quiet keyboard lets the Mac sleep, so a run left behind never keeps it up all night.
+public enum FocusAwakePolicy {
+    public static let maxIdleSeconds: TimeInterval = 10 * 60
+
+    public static func holds(runActive: Bool, runPaused: Bool, idleSeconds: TimeInterval) -> Bool {
+        runActive && !runPaused && idleSeconds <= maxIdleSeconds
     }
 }
