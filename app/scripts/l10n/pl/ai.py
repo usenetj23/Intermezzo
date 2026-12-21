@@ -158,8 +158,8 @@ STRINGS = {
         "brak",
     "krótka przerwa byłaby dłuższa niż długa":
         "krótka przerwa byłaby dłuższa niż długa",
-    "początek pracy nie byłby przed jej końcem":
-        "początek pracy nie byłby przed jej końcem",
+    "początek i koniec pracy byłyby o tej samej porze":
+        "początek i koniec pracy byłyby o tej samej porze",
     "godziny pracy bez żadnego dnia pracy wyłączyłyby przerwy":
         "godziny pracy bez żadnego dnia pracy wyłączyłyby przerwy",
     "Odśwież listę modeli":

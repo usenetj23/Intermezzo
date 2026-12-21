@@ -129,7 +129,7 @@ struct AwakePane: View {
             }
             Toggle("Wyłącz w trybie niskiego zużycia energii (na baterii)", isOn: $stopOnLowPower).settingsAnchor("awake-wylacz-w-trybie-niskiego-zuzycia-ene")
             Toggle("Wyłącz, gdy Mac się mocno nagrzeje", isOn: $stopOnThermal).settingsAnchor("awake-wylacz-gdy-mac-sie-mocno-nagrzeje")
-            Text("Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa trzyma Maca zawsze.")
+            Text("Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa nie podlega im, ale trzyma Maca tylko wtedy, gdy w Zaawansowanych jest włączone „Nie pozwól uśpić Maca podczas przerwy”.")
                 .settingsNote().settingsAnchor("awake-zabezpieczenia-dotycza-czuwania-na-z")
         }
     }

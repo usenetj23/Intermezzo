@@ -60,8 +60,8 @@ STRINGS = {
         "Wyłącz w trybie niskiego zużycia energii (na baterii)",
     "Wyłącz, gdy Mac się mocno nagrzeje":
         "Wyłącz, gdy Mac się mocno nagrzeje",
-    "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa trzyma Maca zawsze.":
-        "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa trzyma Maca zawsze.",
+    "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa nie podlega im, ale trzyma Maca tylko wtedy, gdy w Zaawansowanych jest włączone „Nie pozwól uśpić Maca podczas przerwy”.":
+        "Zabezpieczenia dotyczą czuwania na życzenie, podczas sesji i dla wybranych aplikacji. Przerwa nie podlega im, ale trzyma Maca tylko wtedy, gdy w Zaawansowanych jest włączone „Nie pozwól uśpić Maca podczas przerwy”.",
     "Kto jeszcze trzyma Maca":
         "Kto jeszcze trzyma Maca",
     "Żaden inny program nie blokuje uśpienia.":

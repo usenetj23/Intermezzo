@@ -153,4 +153,12 @@ STRINGS = {
         "Dodaj inny folder…",
     "Kopia trafia do każdego zaznaczonego folderu; przy odczycie liczy się najnowszy plik każdego Maca.":
         "Kopia trafia do każdego zaznaczonego folderu; przy odczycie liczy się najnowszy plik każdego Maca.",
+    "Otwórz":
+        "Otwórz",
+    "Początek i koniec są o tej samej porze: przy włączonych godzinach pracy przerwy nie działają.":
+        "Początek i koniec są o tej samej porze: przy włączonych godzinach pracy przerwy nie działają.",
+    "Zmiana nocna: praca kończy się następnego dnia.":
+        "Zmiana nocna: praca kończy się następnego dnia.",
+    "macOS czeka na Twoją zgodę w Ustawieniach systemowych › Ogólne › Rzeczy otwierane podczas logowania.":
+        "macOS czeka na Twoją zgodę w Ustawieniach systemowych › Ogólne › Rzeczy otwierane podczas logowania.",
 }

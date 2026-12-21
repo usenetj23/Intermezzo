@@ -158,8 +158,8 @@ STRINGS = {
         "none",
     "krótka przerwa byłaby dłuższa niż długa":
         "the short break would be longer than the long one",
-    "początek pracy nie byłby przed jej końcem":
-        "the start of work would not be before its end",
+    "początek i koniec pracy byłyby o tej samej porze":
+        "the start and the end of work would be at the same time",
     "godziny pracy bez żadnego dnia pracy wyłączyłyby przerwy":
         "working hours with no working day would switch the breaks off",
     "Odśwież listę modeli":

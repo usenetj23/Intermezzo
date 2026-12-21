@@ -160,10 +160,12 @@ final class SettingsCatalogTests: XCTestCase {
         XCTAssertEqual(fine.changes.count, 2)
     }
 
-    func testWorkStartAfterEndIsSkipped() {
-        XCTAssertTrue(parse(#"{"changes":[{"key":"workStartMinutes","value":1100}]}"#, current: work).changes.isEmpty)
+    func testWorkStartEqualToEndIsSkippedButANightShiftIsNot() {
+        XCTAssertTrue(parse(#"{"changes":[{"key":"workStartMinutes","value":1080}]}"#, current: work).changes.isEmpty)
         XCTAssertEqual(parse(#"{"changes":[{"key":"workStartMinutes","value":600},{"key":"workEndMinutes","value":1200}]}"#, current: work).changes.count, 2)
         XCTAssertTrue(parse(#"{"changes":[{"key":"workEndMinutes","value":480}]}"#, current: work).changes.isEmpty)
+        // An end before the start is a night shift (22:00–06:00), no longer an error.
+        XCTAssertEqual(parse(#"{"changes":[{"key":"workStartMinutes","value":1320},{"key":"workEndMinutes","value":360}]}"#, current: work).changes.count, 2)
     }
 
     func testNoWorkingDaysWithEnforcedHoursIsSkipped() {

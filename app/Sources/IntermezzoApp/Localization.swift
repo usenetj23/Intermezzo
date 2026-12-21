@@ -14,8 +14,11 @@ func L(_ key: String, _ args: CVarArg...) -> String {
 enum LanguageSwitch {
     private static let appleLanguagesKey = "AppleLanguages"
 
+    /// Only the app's own choice: `stringArray(forKey:)` would fall back to the system-wide list, and "System" could
+    /// then never show as chosen.
     static var current: AppLanguage {
-        AppLanguage.current(appleLanguages: UserDefaults.standard.stringArray(forKey: appleLanguagesKey))
+        let own = Bundle.main.bundleIdentifier.flatMap { UserDefaults.standard.persistentDomain(forName: $0) }
+        return AppLanguage.current(appleLanguages: own?[appleLanguagesKey] as? [String])
     }
 
     static func apply(_ language: AppLanguage) {

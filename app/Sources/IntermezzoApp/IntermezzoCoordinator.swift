@@ -164,6 +164,11 @@ func registerDefaults() {
     bind(d, Keys.playSound, 1)
     bind(d, Keys.idleDetection, 1)
     bind(d, Keys.idleThresholdSeconds, 60)
+    // Defaults the settings show: unregistered, the readers would clamp a missing value to something else.
+    bind(d, "blinkNudgeMinutes", 10)
+    bind(d, TextThemeKeys.scale, 40)
+    bind(d, ImageThemeKeys.crossfade, 2)
+    bind(d, ImageThemeKeys.scalePercent, 60)
     bind(d, Keys.idleResetAfterMinutes, 5)
     bind(d, Keys.enforceWorkingHours, 0)
     bind(d, Keys.workStartHour, 8)
@@ -496,13 +501,15 @@ final class BreakCoordinator: ObservableObject {
             // weekday: 1 = Sunday … 7 = Saturday → shift so bit0 = Monday
             let weekdayIndex = ((comp.weekday ?? 2) + 5) % 7
             let mask = d.integer(forKey: Keys.workDaysMask)
-            let dayOK = (mask & (1 << weekdayIndex)) != 0
             let general = WeekHours.Window(start: config.workingHoursStart, end: config.workingHoursEnd)
-            let today = d.integer(forKey: "perDayHours") != 0
-                ? WeekHours.decode(d.data(forKey: "weekHours")).window(forDay: weekdayIndex, default: general)
-                : general
-            let timeOK = today.contains(minute: minuteOfDay)
-            outsideHours = !(dayOK && timeOK)
+            let perDay = d.integer(forKey: "perDayHours") != 0
+            let week = WeekHours.decode(d.data(forKey: "weekHours"))
+            let windowFor: (Int) -> WeekHours.Window = { perDay ? week.window(forDay: $0, default: general) : general }
+            let today = windowFor(weekdayIndex)
+            // A night shift (22:00–06:00) runs past midnight: its morning belongs to the evening before.
+            let isWork = WeekHours.isWorkTime(minute: minuteOfDay, day: weekdayIndex, workDays: mask, window: windowFor)
+            let dayOK = (mask & (1 << weekdayIndex)) != 0 || isWork
+            outsideHours = !isWork
             hoursMode = 3
             hoursDetail = dayOK
                 ? L("teraz %@ · dziś %@", Self.clock(minuteOfDay), "\(Self.clock(today.start))–\(Self.clock(today.end))")

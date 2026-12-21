@@ -103,10 +103,17 @@ enum SettingsSearch {
     }
 
     /// Hand-kept entries (extra words, rows with old anchors), then the generated index, then the permissions;
-    /// the first entry for a pane and label wins.
+    /// the first entry for a pane and label wins. A hand entry takes the generated one's anchor (so the row is
+    /// scrolled to and flashed) and its expert flag (a row hidden in basic mode is not offered there).
     static let all: [SettingsSearchEntry] = {
+        let found = Dictionary(generated.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let hand = entries.map { e -> SettingsSearchEntry in
+            guard let g = found[e.id] else { return e }
+            return SettingsSearchEntry(e.pane, e.key, anchor: e.anchor ?? g.anchor, words: e.words,
+                                       expert: e.expert || g.expert)
+        }
         var seen = Set<String>()
-        return (entries + generated + permissionEntries).filter { seen.insert($0.id).inserted }
+        return (hand + generated + permissionEntries).filter { seen.insert($0.id).inserted }
     }()
 
     /// One row per permission, found by its name or by what it is for.

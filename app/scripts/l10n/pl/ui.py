@@ -201,7 +201,6 @@ STRINGS = {
     "Brak": "Brak",
     "Event Source (odpytywanie)": "Event Source (odpytywanie)",
     "Event Monitor (tap zdarzeń)": "Event Monitor (przechwytywanie zdarzeń)",
-    "Nieaktywność liczy się od: %lld min": "Nieaktywność liczy się od: %lld min",
     "Ukryj przyciski (pokusa do pomijania)": "Ukryj przyciski (pokusa do pomijania)",
     "Pauza": "Wstrzymaj",
     "Zrób przerwę teraz": "Zrób przerwę teraz",

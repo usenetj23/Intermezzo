@@ -36,9 +36,7 @@ struct AdvancedPane: View {
                         .settingsNote().settingsAnchor("advanced-needs-input-monitoring-permission-wi")
                 }
                 if idleDetection && idleMethod != "none" {
-                    Stepper(value: $idleThresholdSeconds, in: 30...900, step: 30) {
-                        Text("Nieaktywność liczy się od: \(idleThresholdSeconds / 60) min")
-                    }
+                    IdleThresholdStepper(seconds: $idleThresholdSeconds)
                 }
             }
 

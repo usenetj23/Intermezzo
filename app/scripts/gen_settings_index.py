@@ -115,6 +115,56 @@ def skip_ws(s, j):
     return j
 
 
+def match_back(s, mask, i, open_c, close_c):
+    """Index of the bracket that opens the one closing at i."""
+    depth = 0
+    for j in range(i, -1, -1):
+        if not mask[j]:
+            continue
+        if s[j] == close_c:
+            depth += 1
+        elif s[j] == open_c:
+            depth -= 1
+            if depth == 0:
+                return j
+    return None
+
+
+def expert_ranges(s, mask):
+    """Spans of view code that an inline `.expertOnly()` hides in basic mode: the whole modified expression."""
+    spans = []
+    for m in re.finditer(r"\.expertOnly\(\)", s):
+        if not mask[m.start()]:
+            continue
+        i = m.start() - 1
+        start = None
+        while i >= 0:
+            while i >= 0 and s[i].isspace():
+                i -= 1
+            if i < 0:
+                break
+            if s[i] in ")}":
+                o = match_back(s, mask, i, "(" if s[i] == ")" else "{", s[i])
+                if o is None:
+                    break
+                start, i = o, o - 1
+                continue
+            if s[i].isalnum() or s[i] == "_":
+                while i >= 0 and (s[i].isalnum() or s[i] == "_"):
+                    i -= 1
+                start = i + 1
+                k = i
+                while k >= 0 and s[k].isspace():
+                    k -= 1
+                if k >= 0 and s[k] == ".":   # one more modifier in the chain
+                    i = k - 1
+                    continue
+            break
+        if start is not None:
+            spans.append((start, m.start()))
+    return spans
+
+
 def call_end(s, mask, open_paren, trailing=True):
     e = match(s, mask, open_paren, "(", ")")
     if e is None:
@@ -144,6 +194,7 @@ def process(name, pane, expert, used, entries):
         return None
     s = path.read_text()
     mask = code_mask(s)
+    hidden = expert_ranges(s, mask)
     # closures of ForEach: rows repeat there, so they get no anchor
     skip = []
     for m in re.finditer(r"\bForEach\(", s):
@@ -216,7 +267,7 @@ def process(name, pane, expert, used, entries):
                 found[found.index((pos, kind, text, anchor, end))] = (pos, kind, text, inner[0][3], end)
     for pos, kind, text, anchor, end in found:
         if anchor:
-            entries.append((pane, text, anchor, expert))
+            entries.append((pane, text, anchor, expert or any(a <= pos < b for a, b in hidden)))
     new = s
     for pos, text in sorted(inserts, reverse=True):
         new = new[:pos] + text + new[pos:]

@@ -23,7 +23,9 @@ struct TimeInput: View {
             Picker("", selection: Binding(
                 get: { minutes % 60 },
                 set: { mins in minutes = minutes - minutes % 60 + mins })) {
-                ForEach(Array(stride(from: 0, through: 55, by: 5)), id: \.self) {
+                // Every 5 minutes, plus the stored minute when it is not one of those (set by the assistant or
+                // an import): otherwise the picker would show no selection.
+                ForEach(Self.minuteChoices(including: minutes % 60), id: \.self) {
                     Text(String(format: "%02d", $0)).tag($0)
                 }
             }
@@ -31,6 +33,23 @@ struct TimeInput: View {
         }
         .pickerStyle(.menu)
         .controlSize(.small)
+    }
+
+    static func minuteChoices(including current: Int) -> [Int] {
+        Array(Set(stride(from: 0, through: 55, by: 5)).union([current])).sorted()
+    }
+}
+
+// MARK: - Idle threshold
+
+/// The one control for `idleThresholdSeconds` (General and Advanced): whole minutes, in the catalog's range.
+struct IdleThresholdStepper: View {
+    @Binding var seconds: Int
+
+    var body: some View {
+        let minutes = Binding(get: { IdleThreshold.minutes(fromSeconds: seconds) },
+                              set: { seconds = IdleThreshold.seconds(fromMinutes: $0) })
+        Stepper("Pause timer after \(minutes.wrappedValue) min", value: minutes, in: IdleThreshold.minuteRange)
     }
 }
 
