@@ -142,7 +142,7 @@ Nothing is sent unless you click one of these features. Window titles, network n
 
 ## Install
 
-1. Download `Intermezzo-<version>.zip` from the [latest release](https://github.com/usenetj23/Intermezzo/releases/latest), unpack it and move **Intermezzo** to **Applications**.
+1. Download `Intermezzo-<version>.dmg` from the [latest release](https://github.com/usenetj23/Intermezzo/releases/latest), open it and drag **Intermezzo** to **Applications**. Releases up to 1.45.2 came as a zip.
 2. Open it and grant only the permissions you want to use. It works without any of them, and **Settings › Advanced › Permissions** shows what each one is for:
    - Calendar: meeting and holiday detection.
    - Location: weather, sun position, the saved-place work zone and the Wi-Fi network name.
@@ -152,11 +152,15 @@ Nothing is sent unless you click one of these features. Window titles, network n
 
 **Coming from 1.45.0 or older:** macOS ties permissions to the signature, which changed in 1.45.2, so it asks for them once more. If a switch in System Settings is on but Intermezzo does not see it, remove the entry and add it again.
 
-Since 1.46 Intermezzo can update itself through [Sparkle](https://sparkle-project.org) (off by default). In **Settings › About › New versions** choose to be asked about each new release or to have it installed when the app quits. An update is installed only if its EdDSA signature matches the key built into the app and Apple has notarised it. Versions up to 1.45.2 have to be updated by hand once.
+Since 1.46 Intermezzo can update itself through [Sparkle](https://sparkle-project.org) (off by default). In **Settings › About › New versions** choose to be asked about each new release or to have it installed when the app quits. An update is installed only if its EdDSA signature matches the key built into the app and the new app carries the same Developer ID signature. Releases are notarised by Apple, but Sparkle does not check that itself. Versions up to 1.45.2 have to be updated by hand once.
 
 ### Verifying a download
 
-Releases are built on GitHub's servers from the tagged source by the [Release workflow](.github/workflows/release.yml). Since 1.45.2 that build is then signed with a Developer ID, notarised by Apple and packed again on the developer's Mac ([how](docs/NOTARIZATION.md)). To check the installed app:
+Releases are built on GitHub's servers from the tagged source by the [Release workflow](.github/workflows/release.yml). Since 1.45.2 that build is then signed with a Developer ID, notarised by Apple and packed again on the developer's Mac ([how](docs/NOTARIZATION.md)); since 1.46.1 it is packed into a disk image that is signed and notarised as well. To check the disk image and the installed app:
+
+```bash
+spctl --assess --type open --context context:primary-signature --verbose=2 Intermezzo-1.46.1.dmg
+```
 
 ```bash
 spctl --assess --type execute --verbose=2 /Applications/Intermezzo.app
@@ -167,7 +171,7 @@ It must say `accepted` and `source=Notarized Developer ID`.
 Other checks:
 - Zips up to 1.45.0 carry a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations): `gh attestation verify <zip> -R usenetj23/Intermezzo`. Signing changes the file, so it does not match the zip of later releases.
 - Every push is scanned by [CodeQL](https://github.com/usenetj23/Intermezzo/security/code-scanning), GitHub's static security analysis, and the unit tests run on each change.
-- Each release lists the zip's SHA-256 checksum. Compare it with `shasum -a 256 Intermezzo-1.46.0.zip`.
+- Each release lists the disk image's SHA-256 checksum. Compare it with `shasum -a 256 Intermezzo-1.46.1.dmg`.
 - You can always build the app yourself from source (see [Building](#building)).
 
 ## Privacy

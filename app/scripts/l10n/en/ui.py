@@ -780,8 +780,8 @@ STRINGS = {
         "Install automatically",
     "Sprawdź teraz":
         "Check now",
-    "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.":
-        "The app fetches the description of the newest release from GitHub, with no identifier and nothing about your Mac (GitHub sees your IP address). A new version is installed only if its signature matches the key built into the app and Apple has notarised it. In automatic mode it is installed when Intermezzo quits.",
+    "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a sama aplikacja jest podpisana tym samym certyfikatem Developer ID. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.":
+        "The app fetches the description of the newest release from GitHub, with no identifier and nothing about your Mac (GitHub sees your IP address). A new version is installed only if its signature matches the key built into the app and the app itself is signed with the same Developer ID certificate. In automatic mode it is installed when Intermezzo quits.",
     "Otwórz stronę wydań":
         "Open the releases page",
     "Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.":
@@ -790,6 +790,8 @@ STRINGS = {
         "A new version is available",
     "Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.":
         "Intermezzo %@ is ready to install. You will see what changed before anything is downloaded.",
+    "Intermezzo %@ jest pobrane i zainstaluje się przy zamknięciu aplikacji.":
+        "Intermezzo %@ is downloaded and will be installed when the app quits.",
     "Pokaż szczegóły":
         "Show details",
     "Automatyzacja: stan i zdarzenia":

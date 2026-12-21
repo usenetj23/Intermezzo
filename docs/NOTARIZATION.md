@@ -1,10 +1,11 @@
 # Notarising a release
 
-How to turn the zip that GitHub builds into one that macOS opens without "Open Anyway": sign it with a Developer ID
-certificate, let Apple notarise it, staple the ticket, publish it.
+How to turn the zip that GitHub builds into a disk image that macOS opens without "Open Anyway": sign the app with a
+Developer ID certificate, let Apple notarise it, staple the ticket, put it in a signed and notarised DMG, publish it.
+Since 1.46.1 the release carries the DMG only; the zip from GitHub is the checked input, not a download.
 
-State on 20 December 2026: every step up to the draft release was done with 1.45.2. Apple accepted it, and `spctl` reports
-`Notarized Developer ID` for the app from the final zip. The features listed under [Check the app](#6-check-the-app) were not tried yet.
+State on 21 December 2026: 1.45.2 was released as a notarised zip; every step up to the draft release was done with the
+DMG for 1.46.0, which was then held back for fixes and released as 1.46.1. Apple accepted the app and the DMG, and `spctl` reports `Notarized Developer ID` for both. The features listed under [Check the app](#6-check-the-app) were not tried yet.
 
 ## Facts about this app
 
@@ -14,7 +15,7 @@ State on 20 December 2026: every step up to the draft release was done with 1.45
 | Contents | one arm64 executable and `Contents/Frameworks/Sparkle.framework` with its helpers `Autoupdate` and `Updater.app` (no XPC services): sign from the inside out, never with `--deep` |
 | Version | `CFBundleShortVersionString` and `CFBundleVersion` in `app/Support/Info.plist` |
 | Provisioning profile | not needed |
-| Release file | `Intermezzo-<version>.zip` and its `.sha256` |
+| Release file | `Intermezzo-<version>.dmg` and its `.sha256` (APFS, lzfse, with an Applications link), plus `appcast.xml` |
 
 ## One time: the Mac that signs
 
@@ -64,8 +65,8 @@ checkout before the key was added) does not start Sparkle and says so in Setting
   Location unless the signature names them. Do not sign with `Intermezzo.entitlements`: it asks for HealthKit, a restricted
   entitlement. Without a provisioning profile that allows it macOS refuses to start the app. Drinks therefore stay in
   Intermezzo's own log, as before.
-- `.github/workflows/release.yml` makes a draft release, so the ad hoc signed zip is not public before the notarised one has
-  replaced it.
+- `.github/workflows/release.yml` makes a draft release with an attested, ad hoc signed zip. It stays a draft until the
+  notarised DMG has replaced the zip (step 7), so the zip is never public.
 
 ## Every release
 
@@ -78,7 +79,7 @@ Raise both version numbers, commit, push `main` and the tag to `usenetj23/Interm
 a clone where that repository is not `origin`, give its remote name instead:
 
 ```bash
-V=1.46.0
+V=1.46.1
 git tag "$V" && git push origin main "$V"
 gh run list -R usenetj23/Intermezzo --workflow release.yml --limit 1
 gh run watch -R usenetj23/Intermezzo <run id>
@@ -124,30 +125,39 @@ Go on only after `status: Accepted`. For `Invalid` read the reasons, fix them an
 xcrun notarytool log <submission id> --keychain-profile engf-notary-2
 ```
 
-### 4. Staple and pack again
+### 4. Staple and make the disk image
 
-A zip cannot carry the ticket, the app inside can. So staple the app and make a **new** zip; `submit.zip` is not for users.
+The ticket goes into the app first, so it opens offline even after it was copied out of the image. Then the app goes into
+a DMG with a link to Applications, the DMG is signed and notarised too and gets its own ticket. `submit.zip` and the zip
+from GitHub are not for users.
 
 ```bash
 xcrun stapler staple Intermezzo.app
 xcrun stapler validate Intermezzo.app
 spctl --assess --type execute --verbose=2 Intermezzo.app
 rm "Intermezzo-$V.zip" submit.zip
-ditto -c -k --sequesterRsrc --keepParent Intermezzo.app "Intermezzo-$V.zip"
-shasum -a 256 "Intermezzo-$V.zip" | tee "Intermezzo-$V.zip.sha256"
+D=$(mktemp -d) && ditto Intermezzo.app "$D/Intermezzo.app" && ln -s /Applications "$D/Applications"
+hdiutil create -volname "Intermezzo $V" -srcfolder "$D" -fs APFS -format ULFO "Intermezzo-$V.dmg"
+codesign --force --timestamp --sign "$ID" "Intermezzo-$V.dmg"
+xcrun notarytool submit "Intermezzo-$V.dmg" --keychain-profile engf-notary-2 --wait
+xcrun stapler staple "Intermezzo-$V.dmg"
+xcrun stapler validate "Intermezzo-$V.dmg"
+spctl --assess --type open --context context:primary-signature --verbose=2 "Intermezzo-$V.dmg"
+shasum -a 256 "Intermezzo-$V.dmg" | tee "Intermezzo-$V.dmg.sha256"
 ```
 
-`spctl` must say `accepted` and `source=Notarized Developer ID`. Change nothing in the app after signing: any change breaks
-the signature and the ticket.
+Both `spctl` checks must say `accepted` and `source=Notarized Developer ID`. `ULFO` is lzfse compression, the format
+Sparkle recommends for disk images. Change nothing in the app or the DMG after signing: any change breaks the signature
+and the ticket (and, after step 5, the update signature).
 
 ### 5. Write the update feed
 
-`appcast.xml` tells installed copies about this version. The script reads the versions from the zip, signs the zip and
-the feed with the update key from the Keychain (the Keychain may ask once, choose Always Allow) and takes the release
-notes from the draft release, so write them first.
+`appcast.xml` tells installed copies about this version. The script mounts the DMG read-only to read the versions, signs
+the DMG and the feed with the update key from the Keychain (the Keychain may ask once, choose Always Allow) and takes the
+release notes from the draft release, so write them first.
 
 ```bash
-<clone>/app/scripts/make_appcast.py "Intermezzo-$V.zip"
+<clone>/app/scripts/make_appcast.py "Intermezzo-$V.dmg"
 ```
 
 It must end with `feed signed and verified`. Do not edit `appcast.xml` afterwards: the app rejects a feed whose
@@ -155,9 +165,9 @@ signature does not match. To change the notes, edit the release and run the scri
 
 ### 6. Check the app
 
-Unpack the new zip on a Mac that never ran Intermezzo, after downloading it with a browser or sending it by AirDrop, so that
-macOS treats it as downloaded. It must open after the usual "downloaded from the Internet" question, without Privacy &
-Security. Then try what the hardened runtime could stop:
+Open the new DMG on a Mac that never ran Intermezzo, after downloading it with a browser or sending it by AirDrop, so that
+macOS treats it as downloaded, and drag the app to Applications. It must open after the usual "downloaded from the
+Internet" question, without Privacy & Security. Then try what the hardened runtime could stop:
 
 - an AppleScript rule and a gallery script (Automation);
 - meeting detection (Calendar), weather and the Wi-Fi name (Location);
@@ -177,7 +187,9 @@ log show --last 5m --predicate 'process == "tccd" AND eventMessage CONTAINS "ent
 ### 7. Publish
 
 ```bash
-gh release upload "$V" "Intermezzo-$V.zip" "Intermezzo-$V.zip.sha256" appcast.xml -R usenetj23/Intermezzo --clobber
+gh release upload "$V" "Intermezzo-$V.dmg" "Intermezzo-$V.dmg.sha256" appcast.xml -R usenetj23/Intermezzo --clobber
+gh release delete-asset "$V" "Intermezzo-$V.zip" -R usenetj23/Intermezzo -y
+gh release delete-asset "$V" "Intermezzo-$V.zip.sha256" -R usenetj23/Intermezzo -y
 gh release edit "$V" -R usenetj23/Intermezzo --draft=false --latest
 ```
 
@@ -210,7 +222,7 @@ curl -sL https://github.com/usenetj23/Intermezzo/releases/latest/download/appcas
 ## Later: signing on GitHub
 
 Steps 2 to 4 can run in `release.yml` between "Check that the app carries no build paths" and "Zip". The attestation then
-covers the notarised zip. Not tried yet. It needs these secrets, best in an environment that asks for approval:
+covers the notarised DMG. Not tried yet. It needs these secrets, best in an environment that asks for approval:
 
 - the `.p12` in base64 and its password, imported into a temporary keychain with `security create-keychain`,
   `security import` and `security set-key-partition-list`;
@@ -231,7 +243,7 @@ Whoever can read these secrets can sign software in the developer's name.
 | `stapler` error 65 | the app was signed or changed again after it was sent: repeat from step 3 |
 | `source=Unnotarized Developer ID` | signed, not notarised yet; normal before step 3 (`syspolicy_check` fails then too) |
 | `sign_update`: no key in the Keychain | wrong Mac or user: import the key with `generate_keys -f`, see [The update key](#the-update-key-sparkle) |
-| The app reports "the update is improperly signed" | the zip was changed after `make_appcast.py` (packed again, uploaded another one): run step 5 again and upload both |
+| The app reports "the update is improperly signed" | the DMG was changed after `make_appcast.py` (made again, stapled again, uploaded another one): run step 5 again and upload both |
 | `errSecInternalComponent` | the Keychain is locked or refused the key: run it in Terminal on the Mac itself and choose Always Allow |
 
 Apple: [Notarizing macOS software before distribution](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution),

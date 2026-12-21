@@ -170,21 +170,59 @@ public enum WorkLog {
         return out
     }
 
+    /// The contracted hours that fall on the calendar day `day`, sorted and without overlaps. A night shift (22:00–06:00) puts
+    /// its evening on the day it starts and its early hours on the next day, which follow the working-day switch of the
+    /// evening before. A day shift that starts before last night's ends joins it, so no minute counts twice.
+    static func contractedRanges(on day: Date, schedule: WorkSchedule, calendar: Calendar) -> [(start: Date, end: Date)] {
+        let dayEnd = calendar.date(byAdding: .day, value: 1, to: day)!
+        // Through the calendar, so a DST change day keeps 6:30 at 6:30.
+        func at(_ minute: Int) -> Date {
+            minute >= 24 * 60 ? dayEnd : calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) ?? day
+        }
+        var ranges: [(start: Date, end: Date)] = []
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: day),
+           let previous = schedule.window(for: yesterday, calendar: calendar), previous.isOvernight, previous.end > 0 {
+            ranges.append((day, at(previous.end)))
+        }
+        if let today = schedule.window(for: day, calendar: calendar), !today.isEmpty {
+            ranges.append((at(today.start), today.isOvernight ? dayEnd : at(today.end)))
+        }
+        return ranges.sorted { $0.start < $1.start }.reduce(into: []) { merged, range in
+            if let last = merged.last, range.start <= last.end {
+                merged[merged.count - 1].end = max(last.end, range.end)
+            } else {
+                merged.append(range)
+            }
+        }
+    }
+
+    /// When the shift that `now` is in, or today's still to come, ends; nil when today has no more working time.
+    /// After midnight in a night shift that is this morning, not tomorrow's.
+    public static func shiftEnd(after now: Date, schedule: WorkSchedule, calendar: Calendar) -> Date? {
+        let day = calendar.startOfDay(for: now)
+        let ranges = contractedRanges(on: day, schedule: schedule, calendar: calendar)
+        guard let range = ranges.first(where: { $0.end > now }) else { return nil }
+        let midnight = calendar.date(byAdding: .day, value: 1, to: day)!
+        guard range.end == midnight, let window = schedule.window(for: day, calendar: calendar), window.isOvernight else {
+            return range.end
+        }
+        return calendar.date(bySettingHour: window.end / 60, minute: window.end % 60, second: 0, of: midnight) ?? midnight
+    }
+
     private static func summarizeDay(_ day: Date, parts: [WorkInterval], schedule: WorkSchedule,
                                      calendar: Calendar) -> WorkDaySummary {
         let window = schedule.window(for: day, calendar: calendar)
+        let ranges = contractedRanges(on: day, schedule: schedule, calendar: calendar)
+        // A day off whose early hours end last night's shift is still shown as a working day.
+        let isWorkday = window != nil || !ranges.isEmpty
         func inHours(_ list: [WorkInterval]) -> TimeInterval {
-            guard let w = window else { return 0 }
-            // Through the calendar, so a DST change day keeps 6:30 at 6:30.
-            let ws = calendar.date(bySettingHour: w.start / 60, minute: w.start % 60, second: 0, of: day) ?? day
-            let we = w.end >= 24 * 60
-                ? calendar.date(byAdding: .day, value: 1, to: day)!
-                : calendar.date(bySettingHour: w.end / 60, minute: w.end % 60, second: 0, of: day) ?? day
-            return list.reduce(0) { $0 + max(0, min($1.end, we).timeIntervalSince(max($1.start, ws))) }
+            ranges.reduce(0) { sum, range in
+                sum + list.reduce(0) { $0 + max(0, min($1.end, range.end).timeIntervalSince(max($1.start, range.start))) }
+            }
         }
         func length(_ list: [WorkInterval]) -> TimeInterval { list.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) } }
         let remote = parts.filter { $0.place == .remote }
-        return WorkDaySummary(day: day, isWorkday: window != nil,
+        return WorkDaySummary(day: day, isWorkday: isWorkday,
                               first: parts.map(\.start).min() ?? day, last: parts.map(\.end).max() ?? day,
                               worked: length(parts), remote: length(remote),
                               inHours: inHours(parts), remoteInHours: inHours(remote),

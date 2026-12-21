@@ -9,8 +9,8 @@ private enum LegacyUpdateKeys {
     static let all = [enabled, "updateLastCheck", "updateSkippedVersion", "updateNotifiedVersion"]
 }
 
-/// Updates through Sparkle: the appcast of the newest GitHub release, an EdDSA signature on the feed and on the zip,
-/// and Apple's notarisation on the app inside. Off by default (Info.plist `SUEnableAutomaticChecks` = false);
+/// Updates through Sparkle: the appcast of the newest GitHub release, an EdDSA signature on the feed and on the disk image,
+/// and the same Developer ID signature on the new app. Releases are notarised, but Sparkle does not check that itself. Off by default (Info.plist `SUEnableAutomaticChecks` = false);
 /// "Check now" works in every mode.
 @MainActor
 final class AppUpdater: NSObject, ObservableObject {
@@ -111,10 +111,14 @@ extension AppUpdater: SPUStandardUserDriverDelegate {
                                                               state: SPUUserUpdateState) {
         guard !handleShowingUpdate else { return }
         let version = update.displayVersionString
+        // In automatic mode Sparkle may have downloaded it already: then it says so instead of promising a preview.
+        let isDownloaded = state.stage != .notDownloaded
         MainActor.assumeIsolated {
             ToastCenter.shared.show(
                 title: L("Dostępna nowa wersja"),
-                body: L("Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.", version),
+                body: isDownloaded
+                    ? L("Intermezzo %@ jest pobrane i zainstaluje się przy zamknięciu aplikacji.", version)
+                    : L("Intermezzo %@ jest gotowe do instalacji. Zobaczysz zmiany, zanim cokolwiek zostanie pobrane.", version),
                 symbol: "arrow.down.circle",
                 actions: [ToastAction(title: "Pokaż szczegóły") { [weak self] in self?.checkNow() }])
         }

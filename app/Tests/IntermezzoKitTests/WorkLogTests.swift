@@ -94,6 +94,95 @@ final class WorkLogTests: XCTestCase {
         XCTAssertEqual(d[0].inHours, 8 * 3600, accuracy: 1)
     }
 
+    /// 22:00–06:00, shifts starting Monday to Friday evening.
+    private var nightSchedule: WorkSchedule {
+        WorkSchedule(daysMask: 0b001_1111, hours: .init(start: 22 * 60, end: 6 * 60))
+    }
+
+    func testAFullNightShiftHasNoOvertime() {
+        let d = WorkLog.summarize([WorkInterval(start: mon(22), end: mon(6, plusDays: 1))],
+                                  schedule: nightSchedule, calendar: cal)
+        XCTAssertEqual(d.count, 2)
+        XCTAssertEqual(d.reduce(0) { $0 + $1.inHours }, 8 * 3600, accuracy: 1)
+        XCTAssertEqual(d.reduce(0) { $0 + $1.overtime }, 0, accuracy: 1)
+    }
+
+    func testStayingPastTheEndOfANightShiftIsOvertime() {
+        let d = WorkLog.summarize([WorkInterval(start: mon(22), end: mon(7, 30, plusDays: 1))],
+                                  schedule: nightSchedule, calendar: cal)
+        XCTAssertEqual(d[1].inHours, 6 * 3600, accuracy: 1)
+        XCTAssertEqual(d[1].overtime, 90 * 60, accuracy: 1)
+    }
+
+    func testTheMorningAfterTheLastNightShiftOfTheWeekIsInHours() {
+        // Friday 22:00 to Saturday 06:00: Saturday is a day off, but its early hours end Friday's shift.
+        let d = WorkLog.summarize([WorkInterval(start: mon(22, plusDays: 4), end: mon(6, plusDays: 5))],
+                                  schedule: nightSchedule, calendar: cal)
+        XCTAssertEqual(d.reduce(0) { $0 + $1.overtime }, 0, accuracy: 1)
+    }
+
+    func testTheMorningBeforeTheFirstNightShiftIsOvertime() {
+        // Monday 02:00–04:00: no shift started on Sunday evening.
+        let d = WorkLog.summarize([WorkInterval(start: mon(2), end: mon(4))], schedule: nightSchedule, calendar: cal)
+        XCTAssertEqual(d[0].overtime, 2 * 3600, accuracy: 1)
+    }
+
+    /// Monday 20:00–08:00, then a Tuesday day shift 06:00–14:00 that starts before Monday's night ends.
+    private var overlappingSchedule: WorkSchedule {
+        let perDay = WeekHours().setting(.init(start: 20 * 60, end: 8 * 60), forDay: 0)
+        return WorkSchedule(daysMask: 0b001_1111, hours: .init(start: 6 * 60, end: 14 * 60), perDay: perDay)
+    }
+
+    func testOverlappingShiftsCountOnce() {
+        let d = WorkLog.summarize([WorkInterval(start: mon(6, plusDays: 1), end: mon(14, plusDays: 1))],
+                                  schedule: overlappingSchedule, calendar: cal)
+        XCTAssertEqual(d[0].inHours, 8 * 3600, accuracy: 1)
+        XCTAssertEqual(d[0].overtime, 0, accuracy: 1)
+    }
+
+    func testShiftEndRunsThroughOverlappingShifts() {
+        XCTAssertEqual(WorkLog.shiftEnd(after: mon(7, plusDays: 1), schedule: overlappingSchedule, calendar: cal),
+                       mon(14, plusDays: 1))
+    }
+
+    func testShiftEndBetweenTheMorningAndTheDayShiftIsTheDayShiftsEnd() {
+        // Monday 22:00–06:00, Tuesday 09:00–17:00: at Tuesday 07:00 the next working time ends at 17:00.
+        let perDay = WeekHours().setting(.init(start: 9 * 60, end: 17 * 60), forDay: 1)
+        let schedule = WorkSchedule(daysMask: 0b001_1111, hours: .init(start: 22 * 60, end: 6 * 60), perDay: perDay)
+        XCTAssertEqual(WorkLog.shiftEnd(after: mon(7, plusDays: 1), schedule: schedule, calendar: cal), mon(17, plusDays: 1))
+    }
+
+    func testTheMorningAfterAFridayNightShiftIsShownAsAWorkday() {
+        let d = WorkLog.summarize([WorkInterval(start: mon(22, plusDays: 4), end: mon(6, plusDays: 5))],
+                                  schedule: nightSchedule, calendar: cal)
+        XCTAssertTrue(d[1].isWorkday)
+    }
+
+    func testANightShiftOnADaylightSavingDayFollowsTheClock() {
+        // Saturday 24 to Sunday 25 October 2026: clocks go back at 03:00, so 22:00–06:00 lasts 9 hours.
+        let sat = cal.date(from: DateComponents(year: 2026, month: 10, day: 24, hour: 22))!
+        let sun = cal.date(from: DateComponents(year: 2026, month: 10, day: 25, hour: 6))!
+        let everyDay = WorkSchedule(daysMask: 0b111_1111, hours: .init(start: 22 * 60, end: 6 * 60))
+        let d = WorkLog.summarize([WorkInterval(start: sat, end: sun)], schedule: everyDay, calendar: cal)
+        XCTAssertEqual(d.reduce(0) { $0 + $1.inHours }, 9 * 3600, accuracy: 1)
+        XCTAssertEqual(d.reduce(0) { $0 + $1.overtime }, 0, accuracy: 1)
+    }
+
+    func testShiftEndIsTodaysEndOnADayShift() {
+        XCTAssertEqual(WorkLog.shiftEnd(after: mon(10), schedule: schedule, calendar: cal), mon(14, 30))
+        XCTAssertNil(WorkLog.shiftEnd(after: mon(15), schedule: schedule, calendar: cal))
+    }
+
+    func testShiftEndAfterMidnightIsThisMorningNotTomorrow() {
+        // Tuesday 02:00 in Monday's 22:00–06:00 shift: it ends Tuesday 06:00.
+        XCTAssertEqual(WorkLog.shiftEnd(after: mon(2, plusDays: 1), schedule: nightSchedule, calendar: cal), mon(6, plusDays: 1))
+    }
+
+    func testShiftEndOnTheEveningOfANightShiftIsTomorrowMorning() {
+        XCTAssertEqual(WorkLog.shiftEnd(after: mon(23), schedule: nightSchedule, calendar: cal), mon(6, plusDays: 1))
+        XCTAssertEqual(WorkLog.shiftEnd(after: mon(15), schedule: nightSchedule, calendar: cal), mon(6, plusDays: 1))
+    }
+
     func testEarlyStartAlsoCountsAsOvertime() {
         let d = WorkLog.summarize([WorkInterval(start: mon(5, 45), end: mon(14, 30))], schedule: schedule, calendar: cal)
         XCTAssertEqual(d[0].overtime, 45 * 60, accuracy: 1)

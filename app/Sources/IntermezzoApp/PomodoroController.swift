@@ -225,12 +225,8 @@ final class PomodoroController: ObservableObject {
 
     private func computeForecast(remaining: Int, now: Date) -> PomodoroForecast.Result? {
         let d = defaults
-        // Today's own hours (per-day hours, days off, a night shift ending tomorrow), as the work log reads them.
-        guard let window = WorkLogController.schedule().window(for: now, calendar: calendar), window.start != window.end else { return nil }
-        let dayStart = calendar.startOfDay(for: now)
-        let endDay = window.end < window.start ? calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart : dayStart
-        guard let end = calendar.date(bySettingHour: window.end / 60, minute: window.end % 60, second: 0, of: endDay),
-              end > now else { return nil }
+        // The current or next shift today (per-day hours, days off, night shifts), as the work log reads them.
+        guard let end = WorkLog.shiftEnd(after: now, schedule: WorkLogController.schedule(), calendar: calendar) else { return nil }
         let cycle = PomodoroForecast.Cycle(
             workMinutes: max(1, d.integer(forKey: PomodoroKeys.cycleMinutes)),
             shortBreakMinutes: max(1, d.integer(forKey: PomodoroKeys.shortBreakSeconds) / 60),

@@ -373,7 +373,7 @@ extension SettingsSearch {
         .init(.about, "Kopiuje do schowka wersję aplikacji i macOS, model Maca, monitory, stan uprawnień i funkcje, które się wycofały, oraz kilka linii dziennika o świetle i multimediach. Bez nazw sieci, tytułów z kalendarza, miejsc i nazwy użytkownika. Nic nie jest wysyłane: wklej to do zgłoszenia na GitHubie.", anchor: "about-kopiuje-do-schowka-wersje-aplikacji"),
         .init(.about, "Nowe wersje", anchor: "about-nowe-wersje"),
         .init(.about, "Sprawdź teraz", anchor: "about-sprawdz-teraz"),
-        .init(.about, "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a Apple ją notaryzował. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.", anchor: "about-aplikacja-pobiera-z-githuba-opis-naj"),
+        .init(.about, "Aplikacja pobiera z GitHuba opis najnowszego wydania, bez identyfikatora i bez danych o Twoim Macu (GitHub widzi Twój adres IP). Nowa wersja jest instalowana tylko wtedy, gdy jej podpis zgadza się z kluczem wbudowanym w aplikację, a sama aplikacja jest podpisana tym samym certyfikatem Developer ID. W trybie automatycznym instaluje się przy zamknięciu Intermezzo.", anchor: "about-aplikacja-pobiera-z-githuba-opis-naj"),
         .init(.about, "Otwórz stronę wydań", anchor: "about-otworz-strone-wydan"),
         .init(.about, "Ta kompilacja nie ma klucza do sprawdzania podpisu aktualizacji, więc nie aktualizuje się sama. Nową wersję pobierz ze strony wydań.", anchor: "about-ta-kompilacja-nie-ma-klucza-do-spra"),
     ]
